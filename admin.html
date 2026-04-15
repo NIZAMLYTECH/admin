@@ -1,0 +1,3150 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nizamly Tech — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#0d1b2e;--blue:#00c8e0;--white:#fff;--light:#f0f4f8;--border:#e2e8f0;--text:#1e293b;--gray:#64748b;--green:#10b981;--red:#ef4444;--sidebar-w:260px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--light);color:var(--text);display:flex;min-height:100vh;}
+#sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.sidebar-logo{padding:1.5rem;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:.8rem;}
+.sidebar-logo-text{color:white;font-weight:700;font-size:1rem;line-height:1.2;}
+.sidebar-logo-text span{color:var(--blue);font-size:.75rem;font-weight:400;display:block;}
+.sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto;}
+.nav-section-label{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:.8rem 1.5rem .3rem;}
+.nav-item{display:flex;align-items:center;gap:.9rem;padding:.75rem 1.5rem;color:rgba(255,255,255,.6);font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;border-left:3px solid transparent;}
+.nav-item:hover{color:white;background:rgba(255,255,255,.05);}
+.nav-item.active{color:white;background:rgba(0,200,224,.1);border-left-color:var(--blue);}
+.nav-badge{margin-left:auto;background:var(--blue);color:var(--navy);font-size:.65rem;font-weight:700;padding:.15rem .5rem;border-radius:2rem;}
+.sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.07);}
+#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+#topbar{background:white;border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar-title{font-size:1.1rem;font-weight:700;color:var(--navy);}
+.topbar-right{display:flex;align-items:center;gap:1rem;}
+.save-btn{background:var(--navy);color:white;border:none;padding:.55rem 1.4rem;border-radius:2rem;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:background .2s;}
+.save-btn:hover{background:var(--blue);color:var(--navy);}
+#content{padding:2rem;flex:1;overflow-y:auto;}
+.page{display:none !important;}.page.active{display:block !important;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem;}
+.stat-card{background:white;border:1px solid var(--border);border-radius:16px;padding:1.4rem;display:flex;align-items:center;gap:1rem;}
+.stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.stat-icon.blue{background:#e0f9fc;}.stat-icon.green{background:#d1fae5;}.stat-icon.yellow{background:#fef3c7;}.stat-icon.red{background:#fee2e2;}
+.stat-num{font-size:1.6rem;font-weight:700;color:var(--navy);}
+.stat-label{font-size:.78rem;color:var(--gray);}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;}
+.sec-title{font-size:1.05rem;font-weight:700;color:var(--navy);}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1.2rem;border-radius:2rem;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.btn-primary{background:var(--navy);color:white;}.btn-primary:hover{background:var(--blue);color:var(--navy);}
+.btn-danger{background:#fee2e2;color:var(--red);}.btn-danger:hover{background:var(--red);color:white;}
+.btn-success{background:#d1fae5;color:var(--green);}.btn-success:hover{background:var(--green);color:white;}
+.btn-ghost{background:var(--light);color:var(--gray);border:1px solid var(--border);}
+.form-card{background:white;border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.2rem;}
+.form-card-title{font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:1.2rem;padding-bottom:.8rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:.4rem;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:.75rem;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.05em;}
+.form-input{padding:.7rem 1rem;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--text);outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--blue);}
+textarea.form-input{resize:vertical;min-height:80px;}
+.pricing-tabs-admin{display:flex;gap:.5rem;margin-bottom:1.5rem;}
+.ptab-admin{padding:.5rem 1.2rem;border-radius:2rem;border:1.5px solid var(--border);background:white;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;color:var(--gray);cursor:pointer;transition:all .2s;}
+.ptab-admin.active{background:var(--navy);color:white;border-color:var(--navy);}
+.pricing-panel{display:none;}.pricing-panel.active{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;}
+.price-edit-card{background:white;border:1px solid var(--border);border-radius:14px;padding:1.3rem;}
+.price-edit-card.featured{border-color:var(--blue);border-width:2px;}
+.price-edit-title{font-weight:700;font-size:.9rem;color:var(--navy);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+.submission-card{background:white;border:1px solid var(--border);border-radius:14px;padding:1.3rem;margin-bottom:1rem;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:start;}
+.sub-name{font-weight:700;color:var(--navy);font-size:.95rem;margin-bottom:.3rem;}
+.sub-meta{font-size:.82rem;color:var(--gray);margin-bottom:.5rem;}
+.sub-msg{font-size:.88rem;color:var(--text);background:var(--light);border-radius:8px;padding:.7rem;margin-top:.5rem;}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:2rem;font-size:.72rem;font-weight:700;}
+.badge-blue{background:#e0f9fc;color:#0097aa;}.badge-green{background:#d1fae5;color:#065f46;}
+.sub-actions{display:flex;flex-direction:column;gap:.5rem;}
+.stars-row{display:flex;gap:.3rem;margin:.3rem 0;}
+.star{font-size:1.3rem;cursor:pointer;transition:transform .1s;color:#d1d5db;}
+.star.on{color:#f59e0b;}
+.star:hover{transform:scale(1.2);}
+#login-screen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:9999;}
+.login-box{background:white;border-radius:24px;padding:2.5rem;width:380px;max-width:90%;text-align:center;}
+.login-title{font-size:1.3rem;font-weight:700;color:var(--navy);margin-bottom:.3rem;}
+.login-sub{font-size:.85rem;color:var(--gray);margin-bottom:1.8rem;}
+.login-input{width:100%;padding:.85rem 1rem;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.95rem;margin-bottom:.9rem;outline:none;transition:border-color .2s;}
+.login-input:focus{border-color:var(--blue);}
+.login-btn{width:100%;background:var(--navy);color:white;border:none;padding:1rem;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;}
+.login-btn:hover{background:var(--blue);color:var(--navy);}
+.login-error{color:var(--red);font-size:.85rem;margin-top:.5rem;display:none;}
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:.8rem 1.8rem;border-radius:2rem;font-size:.88rem;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;}
+#toast.show{opacity:1;}
+@media(max-width:900px){.stats-row{grid-template-columns:1fr 1fr;}.pricing-panel.active{grid-template-columns:1fr;}.form-grid{grid-template-columns:1fr;}}
+
+  /* ── SUBMISSION MODAL ── */
+  #sub-modal {
+    position: fixed; inset: 0;
+    background: rgba(13,27,46,.85);
+    backdrop-filter: blur(6px);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity .3s, visibility .3s;
+    padding: 1.5rem;
+  }
+  #sub-modal.open { opacity: 1; visibility: visible; }
+  .sub-modal-box {
+    background: white; border-radius: 20px;
+    width: 100%; max-width: 620px;
+    max-height: 90vh; overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform .3s;
+    position: relative;
+  }
+  #sub-modal.open .sub-modal-box { transform: translateY(0); }
+  .sub-modal-header {
+    background: var(--navy); color: white;
+    padding: 1.5rem; border-radius: 20px 20px 0 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sub-modal-title { font-size: 1.1rem; font-weight: 700; }
+  .sub-modal-close {
+    background: rgba(255,255,255,.15); border: none; color: white;
+    width: 32px; height: 32px; border-radius: 50%;
+    font-size: 1rem; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .sub-modal-close:hover { background: rgba(255,255,255,.3); }
+  .sub-modal-body { padding: 1.5rem; }
+  .sub-detail-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .sub-detail-item {
+    background: var(--light); border-radius: 10px;
+    padding: .9rem 1rem;
+  }
+  .sub-detail-item.full { grid-column: 1/-1; }
+  .sub-detail-label {
+    font-size: .7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--gray); margin-bottom: .3rem;
+  }
+  .sub-detail-value {
+    font-size: .95rem; font-weight: 600; color: var(--navy);
+    word-break: break-word;
+  }
+  .sub-detail-value input, .sub-detail-value textarea {
+    width: 100%; background: white; border: 1.5px solid var(--border);
+    border-radius: 8px; padding: .5rem .8rem;
+    font-family: 'DM Sans',sans-serif; font-size: .9rem;
+    color: var(--text); outline: none; margin-top: .2rem;
+    transition: border-color .2s;
+  }
+  .sub-detail-value input:focus, .sub-detail-value textarea:focus { border-color: var(--blue); }
+  .sub-detail-value textarea { resize: vertical; min-height: 80px; }
+  .sub-modal-actions {
+    display: flex; gap: .7rem; flex-wrap: wrap;
+    padding: 1rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .sub-status-select {
+    padding: .4rem .8rem; border: 1.5px solid var(--border);
+    border-radius: 2rem; font-family: 'DM Sans',sans-serif;
+    font-size: .82rem; font-weight: 600; outline: none;
+    cursor: pointer; transition: border-color .2s;
+    background: white; color: var(--text);
+  }
+  .sub-status-select:focus { border-color: var(--blue); }
+  .badge-new { background: #fee2e2; color: #991b1b; }
+  .badge-read { background: #fef3c7; color: #92400e; }
+  .badge-done { background: #d1fae5; color: #065f46; }
+
+  /* ── PRINT STYLES ── */
+  @media print {
+    body * { visibility: hidden !important; }
+    #print-area, #print-area * { visibility: visible !important; }
+    #print-area {
+      position: fixed; inset: 0;
+      background: white; padding: 2rem;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .no-print { display: none !important; }
+  }
+  #print-area { display: none; }
+
+  /* ── SUBMISSION CARD ENHANCED ── */
+  .submission-card {
+    cursor: pointer;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .submission-card:hover {
+    box-shadow: 0 6px 24px rgba(13,27,46,.1);
+    transform: translateY(-2px);
+  }
+  .sub-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: .8rem; padding-top: .8rem;
+    border-top: 1px solid var(--border);
+  }
+  .sub-card-hint { font-size: .75rem; color: var(--gray); }
+
+
+  /* ── CHARTS ── */
+  .chart-row { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin-bottom:1.5rem; }
+  .chart-card { background:white; border:1px solid var(--border); border-radius:16px; padding:1.4rem; }
+  .chart-title { font-size:.88rem; font-weight:700; color:var(--navy); margin-bottom:1rem; }
+  .bar-chart { display:flex; align-items:flex-end; gap:.4rem; height:120px; }
+  .bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:.3rem; }
+  .bar { width:100%; background:linear-gradient(180deg,var(--blue),#0097aa); border-radius:4px 4px 0 0; transition:height .5s ease; min-height:4px; }
+  .bar-label { font-size:.65rem; color:var(--gray); text-align:center; }
+  .bar-val { font-size:.68rem; font-weight:700; color:var(--navy); }
+  .donut-wrap { display:flex; align-items:center; gap:1.5rem; }
+  .donut-legend { display:flex; flex-direction:column; gap:.5rem; }
+  .legend-item { display:flex; align-items:center; gap:.5rem; font-size:.78rem; color:var(--text); }
+  .legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+  /* ── CRM ── */
+  .crm-filters { display:flex; gap:.5rem; margin-bottom:1.2rem; flex-wrap:wrap; }
+  .crm-filter { padding:.4rem 1rem; border-radius:2rem; border:1.5px solid var(--border); background:white; font-family:'DM Sans',sans-serif; font-size:.82rem; font-weight:600; color:var(--gray); cursor:pointer; transition:all .2s; }
+  .crm-filter.active { background:var(--navy); color:white; border-color:var(--navy); }
+  .client-card { background:white; border:1px solid var(--border); border-radius:14px; padding:1.2rem; margin-bottom:.8rem; display:grid; grid-template-columns:1fr auto; gap:1rem; align-items:center; transition:box-shadow .2s; cursor:pointer; }
+  .client-card:hover { box-shadow:0 4px 16px rgba(13,27,46,.08); }
+  .client-name { font-weight:700; color:var(--navy); font-size:.95rem; }
+  .client-meta { font-size:.8rem; color:var(--gray); margin-top:.2rem; }
+  .pipeline-badge { padding:.25rem .8rem; border-radius:2rem; font-size:.72rem; font-weight:700; white-space:nowrap; }
+  .pipe-lead { background:#e0f9fc; color:#0097aa; }
+  .pipe-negotiating { background:#fef3c7; color:#92400e; }
+  .pipe-closed { background:#d1fae5; color:#065f46; }
+  .pipe-lost { background:#fee2e2; color:#991b1b; }
+
+  /* ── PROJECTS ── */
+  .project-card { background:white; border:1px solid var(--border); border-radius:14px; padding:1.3rem; margin-bottom:.9rem; }
+  .project-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:.8rem; }
+  .project-name { font-weight:700; color:var(--navy); font-size:.95rem; }
+  .project-progress-bar { background:var(--light); border-radius:2rem; height:8px; margin:.6rem 0; overflow:hidden; }
+  .project-progress-fill { height:100%; border-radius:2rem; background:linear-gradient(90deg,var(--blue),#0097aa); transition:width .5s ease; }
+  .project-meta { display:flex; gap:1rem; font-size:.78rem; color:var(--gray); flex-wrap:wrap; }
+  .status-badge { padding:.25rem .8rem; border-radius:2rem; font-size:.72rem; font-weight:700; }
+  .status-active { background:#e0f9fc; color:#0097aa; }
+  .status-pending { background:#fef3c7; color:#92400e; }
+  .status-done { background:#d1fae5; color:#065f46; }
+  .status-hold { background:#fee2e2; color:#991b1b; }
+
+  /* ── REVENUE ── */
+  .revenue-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; margin-bottom:1.5rem; }
+  .rev-card { background:white; border:1px solid var(--border); border-radius:16px; padding:1.4rem; text-align:center; }
+  .rev-num { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--navy); }
+  .rev-label { font-size:.78rem; color:var(--gray); margin-top:.3rem; }
+  .deal-row { display:grid; grid-template-columns:1fr auto auto auto; gap:1rem; align-items:center; padding:.9rem 1.2rem; border-bottom:1px solid var(--border); font-size:.88rem; }
+  .deal-row:last-child { border-bottom:none; }
+  .deal-won { color:var(--green); font-weight:700; }
+  .deal-lost { color:var(--red); font-weight:700; }
+  .deal-pending-amt { color:var(--gray); font-weight:700; }
+
+  /* ── INVOICE ── */
+  .invoice-preview { background:white; border:1px solid var(--border); border-radius:16px; padding:2rem; max-width:700px; margin:0 auto; }
+  .inv-header { display:flex; justify-content:space-between; align-items:start; margin-bottom:2rem; padding-bottom:1.5rem; border-bottom:2px solid var(--navy); }
+  .inv-logo { font-size:1.3rem; font-weight:900; color:var(--navy); }
+  .inv-title { font-size:1.8rem; font-weight:900; color:var(--navy); text-align:right; }
+  .inv-num { color:var(--blue); font-size:.9rem; }
+  .inv-section { margin-bottom:1.5rem; }
+  .inv-section-title { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gray); margin-bottom:.6rem; }
+  .inv-table { width:100%; border-collapse:collapse; }
+  .inv-table th { background:var(--light); padding:.7rem 1rem; text-align:left; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--gray); }
+  .inv-table td { padding:.8rem 1rem; border-bottom:1px solid var(--border); font-size:.88rem; }
+  .inv-total-row { display:flex; justify-content:flex-end; margin-top:1rem; }
+  .inv-total-box { background:var(--navy); color:white; padding:1rem 1.5rem; border-radius:12px; text-align:right; }
+  .inv-total-label { font-size:.78rem; opacity:.7; }
+  .inv-total-amount { font-size:1.5rem; font-weight:900; }
+
+  /* ── FOLLOW-UPS ── */
+  .followup-card { background:white; border:1px solid var(--border); border-radius:14px; padding:1.2rem; margin-bottom:.8rem; display:grid; grid-template-columns:1fr auto; gap:1rem; align-items:center; }
+  .followup-overdue { border-color:var(--red); background:#fff5f5; }
+  .followup-today { border-color:var(--blue); background:#f0fcff; }
+  .followup-date { font-size:.78rem; font-weight:700; padding:.3rem .8rem; border-radius:2rem; }
+  .date-overdue { background:#fee2e2; color:var(--red); }
+  .date-today { background:#e0f9fc; color:#0097aa; }
+  .date-future { background:var(--light); color:var(--gray); }
+
+  @media(max-width:900px){
+    .chart-row{grid-template-columns:1fr;}
+    .revenue-summary{grid-template-columns:1fr 1fr;}
+    .deal-row{grid-template-columns:1fr 1fr;}
+  }
+
+
+  /* ── ADMIN DARK MODE ── */
+  body.admin-dark {
+    --light: #0a1020;
+    --border: #1e2d45;
+    --text: #e2e8f0;
+    --gray: #94a3b8;
+    --white: #0d1b2e;
+  }
+  body.admin-dark #topbar { background: #0d1b2e; border-color: #1e2d45; }
+  body.admin-dark .form-card { background: #0d1b2e; border-color: #1e2d45; }
+  body.admin-dark .stat-card { background: #0d1b2e; border-color: #1e2d45; }
+  body.admin-dark .chart-card { background: #0d1b2e; border-color: #1e2d45; }
+  body.admin-dark .client-card { background: #0d1b2e; border-color: #1e2d45; }
+  body.admin-dark .project-card { background: #0d1b2e; border-color: #1e2d45; }
+  body.admin-dark .submission-card { background: #0d1b2e; border-color: #1e2d45; }
+  body.admin-dark .rev-card { background: #0d1b2e; border-color: #1e2d45; }
+  body.admin-dark .form-input { background: #0a1525; border-color: #1e2d45; color: #e2e8f0; }
+  body.admin-dark table thead { background: #0a1525; }
+  body.admin-dark th { color: #94a3b8; }
+  body.admin-dark td { border-color: #1e2d45; }
+  body.admin-dark tr:hover td { background: #0a1525; }
+  body.admin-dark .stat-num { color: #e2e8f0; }
+  body.admin-dark .client-name, body.admin-dark .project-name { color: #e2e8f0; }
+  body.admin-dark #content { background: #080f1a; }
+  body.admin-dark .table-wrap { background: #0d1b2e; }
+  body.admin-dark #admin-search { background: #0a1525; border-color: #1e2d45; color: #e2e8f0; }
+
+
+  /* ── LIVE CHAT ── */
+  /* ── LIVE CHAT LAYOUT (only when active) ── */
+  .chat-list { display:grid; grid-template-columns:320px 1fr; gap:0; background:white; overflow:hidden; height:calc(100vh - 130px); border:1px solid var(--border); border-radius:16px; }
+  .chat-sessions { border-right:1px solid var(--border); overflow-y:auto; }
+  .chat-session-item { padding:1rem; border-bottom:1px solid var(--border); cursor:pointer; transition:background .2s; }
+  .chat-session-item:hover { background:var(--light); }
+  .chat-session-item.active { background:var(--sky); border-left:3px solid var(--blue); }
+  .chat-session-item.waiting { border-left:3px solid #ef4444; }
+  .cs-name { font-weight:700; font-size:.88rem; color:var(--navy); }
+  .cs-preview { font-size:.75rem; color:var(--gray); margin-top:.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cs-time { font-size:.68rem; color:var(--gray); margin-top:.2rem; }
+  .cs-badge { display:inline-block; padding:.15rem .5rem; border-radius:2rem; font-size:.65rem; font-weight:700; margin-left:.3rem; }
+  .cs-waiting { background:#fee2e2; color:#991b1b; }
+  .cs-active { background:#d1fae5; color:#065f46; }
+  .chat-panel { display:flex; flex-direction:column; }
+  .chat-panel-header { padding:1rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .chat-panel-title { font-weight:700; color:var(--navy); }
+  .admin-chat-messages { flex:1; overflow-y:auto; padding:1.2rem; display:flex; flex-direction:column; gap:.7rem; }
+  .admin-chat-msg { max-width:75%; padding:.7rem 1rem; border-radius:14px; font-size:.87rem; line-height:1.5; }
+  .admin-chat-msg.user { background:var(--sky); color:var(--text); align-self:flex-start; border-bottom-left-radius:4px; }
+  .admin-chat-msg.bot { background:var(--light); color:var(--gray); align-self:flex-start; border-bottom-left-radius:4px; font-style:italic; }
+  .admin-chat-msg.admin { background:var(--navy); color:white; align-self:flex-end; border-bottom-right-radius:4px; }
+  .chat-msg-time { font-size:.65rem; opacity:.6; margin-top:.2rem; }
+  .admin-reply-row { padding:.8rem; border-top:1px solid var(--border); display:flex; gap:.5rem; }
+  .admin-reply-input { flex:1; padding:.7rem 1rem; border:1.5px solid var(--border); border-radius:2rem; font-family:'DM Sans',sans-serif; font-size:.88rem; outline:none; transition:border-color .2s; }
+  .admin-reply-input:focus { border-color:var(--blue); }
+  .admin-send-btn { background:var(--navy); color:white; border:none; padding:.7rem 1.3rem; border-radius:2rem; font-weight:700; font-size:.85rem; cursor:pointer; transition:background .2s; }
+  .admin-send-btn:hover { background:var(--blue); color:var(--navy); }
+  .no-chat-selected { flex:1; display:flex; align-items:center; justify-content:center; color:var(--gray); font-size:.95rem; }
+
+
+  /* ── USERS ── */
+  .user-card {
+    display:grid; grid-template-columns:auto 1fr auto auto;
+    gap:1rem; align-items:center;
+    padding:1rem; border-bottom:1px solid var(--border);
+  }
+  .user-card:last-child { border-bottom:none; }
+  .user-avatar {
+    width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; font-weight:700; color:white;
+    flex-shrink:0;
+  }
+  .user-name { font-weight:700; color:var(--navy); font-size:.9rem; }
+  .user-meta { font-size:.78rem; color:var(--gray); margin-top:.2rem; }
+  .role-badge { padding:.25rem .8rem; border-radius:2rem; font-size:.72rem; font-weight:700; }
+  .role-super { background:#e0f9fc; color:#0097aa; }
+  .role-editor { background:#fef3c7; color:#92400e; }
+  .role-viewer { background:#f3e8ff; color:#6d28d9; }
+  .user-status { font-size:.72rem; font-weight:600; }
+  .status-active { color:var(--green); }
+  .status-inactive { color:var(--gray); }
+
+
+  /* ── PER-PAGE PERMISSIONS ── */
+  .perms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .5rem;
+    margin-top: .8rem;
+  }
+  .perm-item {
+    display: flex; align-items: center; gap: .5rem;
+    background: var(--light); border-radius: 8px;
+    padding: .5rem .8rem; font-size: .82rem;
+  }
+  .perm-item input[type=checkbox] { accent-color: var(--blue); width:16px; height:16px; }
+  .perm-label { color: var(--text); font-weight: 500; }
+
+  /* ── USER ACTIVITY ── */
+  .user-activity-log { max-height: 300px; overflow-y: auto; }
+  .ua-entry {
+    display: flex; gap: .8rem; padding: .6rem 0;
+    border-bottom: 1px solid var(--border); align-items: start;
+  }
+  .ua-dot { width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:.4rem; }
+  .ua-action { font-weight:600;font-size:.85rem;color:var(--navy); }
+  .ua-detail { font-size:.75rem;color:var(--gray); }
+  .ua-time { font-size:.68rem;color:var(--gray);margin-top:.1rem; }
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div style="font-size:2.5rem;margin-bottom:.5rem;">🔐</div>
+    <div class="login-title">Admin Panel</div>
+    <div class="login-sub">Nizamly Tech — Secure Access</div>
+    <input class="login-input" type="text" id="login-user" placeholder="Username"/>
+    <input class="login-input" type="password" id="login-pass" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="login-btn" onclick="doLogin()">Login →</button>
+
+    <div class="login-error" id="login-error">❌ Wrong username or password</div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#00c8e0,#0d7ea8);display:flex;align-items:center;justify-content:center;font-weight:900;color:white;font-size:1rem;flex-shrink:0;">NT</div>
+    <div class="sidebar-logo-text">Nizamly Tech <span>Admin Panel</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span>📊</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('submissions')"><span>📬</span> Submissions <span class="nav-badge" id="sub-badge">0</span></div>
+    <div class="nav-item" onclick="showPage('livechat')"><span>💬</span> Live Chat <span class="nav-badge" id="chat-badge" style="background:#ef4444;">0</span></div>
+    <div class="nav-section-label">Content</div>
+    <div class="nav-item" onclick="showPage('hero')"><span>🏠</span> Hero & Stats</div>
+    <div class="nav-item" onclick="showPage('pricing')"><span>💰</span> Pricing</div>
+    <div class="nav-item" onclick="showPage('portfolio')"><span>🖼️</span> Portfolio</div>
+    <div class="nav-item" onclick="showPage('testimonials')"><span>⭐</span> Testimonials</div>
+    <div class="nav-item" onclick="showPage('faq')"><span>❓</span> FAQ</div>
+    <div class="nav-section-label">Team</div>
+    <div class="nav-item" onclick="showPage('users')"><span>👥</span> Users & Roles</div>
+    <div class="nav-section-label">Business</div>
+    <div class="nav-item" onclick="showPage('crm')"><span>👥</span> CRM — Clients</div>
+    <div class="nav-item" onclick="showPage('projects')"><span>📋</span> Projects</div>
+    <div class="nav-item" onclick="showPage('revenue')"><span>💵</span> Revenue</div>
+    <div class="nav-item" onclick="showPage('invoices')"><span>🧾</span> Invoices</div>
+    <div class="nav-section-label">Tools</div>
+    <div class="nav-item" onclick="showPage('coupons')"><span>🏷️</span> Coupons</div>
+    <div class="nav-item" onclick="showPage('newsletter-admin')"><span>📧</span> Newsletter</div>
+    <div class="nav-item" onclick="showPage('profit')"><span>📈</span> Profit Calc</div>
+    <div class="nav-item" onclick="showPage('activity')"><span>📜</span> Activity Log</div>
+    <div class="nav-section-label">Settings</div>
+    <div class="nav-item" onclick="showPage('settings')"><span>🔧</span> Settings</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="nav-item" onclick="doLogout()" style="color:rgba(255,100,100,.7);border-left:none;"><span>🚪</span> Logout</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-title" id="topbar-title">📊 Dashboard</div>
+    <div style="flex:1;max-width:300px;margin:0 1rem;">
+      <input type="text" id="admin-search" placeholder="🔍 Search submissions..." style="width:100%;padding:.45rem 1rem;border:1.5px solid var(--border);border-radius:2rem;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;" oninput="adminSearch(this.value)" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'"/>
+    </div>
+    <div class="topbar-right">
+      <span style="font-size:.82rem;color:var(--gray);">🟢 nizamlytech</span>
+      <button onclick="toggleAdminDark()" id="admin-dark-btn" style="background:transparent;border:1.5px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;">🌙</button>
+      <button class="save-btn" onclick="saveAll()">💾 Save All Changes</button>
+    </div>
+  </div>
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon blue">📬</div><div><div class="stat-num" id="d-subs">0</div><div class="stat-label">Submissions</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">🖼️</div><div><div class="stat-num" id="d-portfolio">0</div><div class="stat-label">Portfolio Items</div></div></div>
+        <div class="stat-card"><div class="stat-icon yellow">⭐</div><div><div class="stat-num" id="d-reviews">0</div><div class="stat-label">Testimonials</div></div></div>
+        <div class="stat-card"><div class="stat-icon red">❓</div><div><div class="stat-num" id="d-faqs">0</div><div class="stat-label">FAQ Items</div></div></div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">📬 Latest Submissions</div>
+        <div id="dash-submissions"></div>
+      </div>
+      <!-- CHARTS ROW -->
+      <div class="chart-row">
+        <div class="chart-card">
+          <div class="chart-title">📊 Submissions (Last 7 Days)</div>
+          <div class="bar-chart" id="chart-submissions"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">🥧 Services Breakdown</div>
+          <div class="donut-wrap">
+            <canvas id="donut-chart" width="110" height="110"></canvas>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOLLOW-UPS -->
+      <div class="form-card" id="followup-dash-card">
+        <div class="form-card-title" style="display:flex;align-items:center;justify-content:space-between;">
+          ⏰ Follow-up Reminders
+          <button class="btn btn-primary" style="padding:.35rem .9rem;" onclick="addFollowupModal()">➕ Add</button>
+        </div>
+        <div id="followups-list"></div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-title">⚡ Quick Actions</div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="showPage('pricing')">✏️ Edit Prices</button>
+          <button class="btn btn-primary" onclick="showPage('projects')">📋 Projects</button>
+          <button class="btn btn-primary" onclick="showPage('crm')">👥 CRM</button>
+          <button class="btn btn-primary" onclick="showPage('invoices')">🧾 Invoice</button>
+          <button class="btn btn-ghost" onclick="window.open('index.html','_blank')">👁️ View Website</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMISSIONS -->
+    <div class="page" id="page-submissions">
+      <div class="sec-header">
+        <div class="sec-title">📬 Form Submissions</div>
+        <button class="btn btn-danger" onclick="clearSubmissions()">🗑️ Clear All</button>
+      </div>
+      <div id="submissions-list"><p style="color:var(--gray);">No submissions yet.</p></div>
+    </div>
+
+    <!-- HERO -->
+    <div class="page" id="page-hero">
+      <div class="sec-header"><div class="sec-title">🏠 Hero & Company Info</div></div>
+      <div class="form-card">
+        <div class="form-card-title">Hero Text</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Subtitle (EN)</label><input class="form-input" id="h-subEn"/></div>
+          <div class="form-group"><label class="form-label">Subtitle (AR)</label><input class="form-input" id="h-subAr" dir="rtl"/></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">Stats Bar</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Projects Delivered</label><input class="form-input" id="h-stat-projects" type="number"/></div>
+          <div class="form-group"><label class="form-label">Happy Clients</label><input class="form-input" id="h-stat-clients" type="number"/></div>
+          <div class="form-group"><label class="form-label">Years Experience</label><input class="form-input" id="h-stat-years" type="number"/></div>
+          <div class="form-group"><label class="form-label">Satisfaction %</label><input class="form-input" id="h-stat-satisfaction" type="number"/></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">Contact Info</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Location (EN)</label><input class="form-input" id="h-location"/></div>
+          <div class="form-group"><label class="form-label">Location (AR)</label><input class="form-input" id="h-locationAr" dir="rtl"/></div>
+          <div class="form-group full"><label class="form-label">Instagram URL</label><input class="form-input" id="h-instagram"/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING -->
+    <div class="page" id="page-pricing">
+      <div class="sec-header"><div class="sec-title">💰 Pricing</div><button class="btn btn-primary" onclick="saveAll()">💾 Save</button></div>
+      <div class="pricing-tabs-admin">
+        <button class="ptab-admin active" onclick="switchPTab('websites',this)">🌐 Websites</button>
+        <button class="ptab-admin" onclick="switchPTab('cashier',this)">🛒 Cashier</button>
+        <button class="ptab-admin" onclick="switchPTab('security',this)">🔒 Security</button>
+      </div>
+      <div class="pricing-panel active" id="pp-websites">
+        <div class="price-edit-card"><div class="price-edit-title">Starter</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price (EGP)</label><input class="form-input" id="p-w-s-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN (one per line)</label><textarea class="form-input" id="p-w-s-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR (one per line)</label><textarea class="form-input" id="p-w-s-fAr" dir="rtl"></textarea></div>
+        </div>
+        <div class="price-edit-card featured"><div class="price-edit-title">⭐ Business</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price (EGP)</label><input class="form-input" id="p-w-b-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN</label><textarea class="form-input" id="p-w-b-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR</label><textarea class="form-input" id="p-w-b-fAr" dir="rtl"></textarea></div>
+        </div>
+        <div class="price-edit-card"><div class="price-edit-title">Enterprise</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price Range</label><input class="form-input" id="p-w-e-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN</label><textarea class="form-input" id="p-w-e-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR</label><textarea class="form-input" id="p-w-e-fAr" dir="rtl"></textarea></div>
+        </div>
+      </div>
+      <div class="pricing-panel" id="pp-cashier">
+        <div class="price-edit-card"><div class="price-edit-title">Basic POS</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price</label><input class="form-input" id="p-c-s-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN</label><textarea class="form-input" id="p-c-s-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR</label><textarea class="form-input" id="p-c-s-fAr" dir="rtl"></textarea></div>
+        </div>
+        <div class="price-edit-card featured"><div class="price-edit-title">⭐ Pro POS</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price</label><input class="form-input" id="p-c-b-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN</label><textarea class="form-input" id="p-c-b-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR</label><textarea class="form-input" id="p-c-b-fAr" dir="rtl"></textarea></div>
+        </div>
+        <div class="price-edit-card"><div class="price-edit-title">Multi-Branch</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price Range</label><input class="form-input" id="p-c-e-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN</label><textarea class="form-input" id="p-c-e-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR</label><textarea class="form-input" id="p-c-e-fAr" dir="rtl"></textarea></div>
+        </div>
+      </div>
+      <div class="pricing-panel" id="pp-security">
+        <div class="price-edit-card"><div class="price-edit-title">Home</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price</label><input class="form-input" id="p-s-s-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN</label><textarea class="form-input" id="p-s-s-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR</label><textarea class="form-input" id="p-s-s-fAr" dir="rtl"></textarea></div>
+        </div>
+        <div class="price-edit-card featured"><div class="price-edit-title">⭐ Commercial</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price</label><input class="form-input" id="p-s-b-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN</label><textarea class="form-input" id="p-s-b-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR</label><textarea class="form-input" id="p-s-b-fAr" dir="rtl"></textarea></div>
+        </div>
+        <div class="price-edit-card"><div class="price-edit-title">Enterprise</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Price Range</label><input class="form-input" id="p-s-e-price"/></div>
+          <div class="form-group"><label class="form-label">Features EN</label><textarea class="form-input" id="p-s-e-fEn"></textarea></div>
+          <div class="form-group" style="margin-top:.5rem"><label class="form-label">Features AR</label><textarea class="form-input" id="p-s-e-fAr" dir="rtl"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO -->
+    <div class="page" id="page-portfolio">
+      <div class="sec-header">
+        <div class="sec-title">🖼️ Portfolio</div>
+        <button class="btn btn-primary" onclick="addNewPortfolioCard()">➕ Add Project</button>
+      </div>
+      <div id="portfolio-editor"></div>
+    </div>
+
+    <!-- TESTIMONIALS -->
+    <div class="page" id="page-testimonials">
+      <div class="sec-header">
+        <div class="sec-title">⭐ Testimonials</div>
+        <button class="btn btn-primary" onclick="addNewTestimonialCard()">➕ Add Review</button>
+      </div>
+      <div id="testimonials-editor"></div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="page" id="page-faq">
+      <div class="sec-header">
+        <div class="sec-title">❓ FAQ</div>
+        <button class="btn btn-primary" onclick="addNewFaqCard()">➕ Add Question</button>
+      </div>
+      <div id="faq-editor"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="sec-header"><div class="sec-title">🔧 Settings</div></div>
+      <div class="form-card">
+        <div class="form-card-title">🔐 Change Password</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Current Password</label><input class="form-input" type="password" id="cur-pass"/></div>
+          <div class="form-group"><label class="form-label">New Password</label><input class="form-input" type="password" id="new-pass"/></div>
+          <div class="form-group full"><label class="form-label">Confirm Password</label><input class="form-input" type="password" id="confirm-pass"/></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:1rem" onclick="changePassword()">Update Password</button>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">⚠️ Danger Zone</div>
+        <p style="font-size:.88rem;color:var(--gray);margin-bottom:1rem;">This will reset ALL website content to defaults.</p>
+        <button class="btn btn-danger" onclick="if(confirm('Reset everything to defaults?')){localStorage.removeItem(STORAGE_KEY);location.reload();}">🗑️ Reset All Data</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── FIREBASE (loaded dynamically) ──
+let _db, _ref, _set, _get, _onValue;
+
+async function initFirebase() {
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  const { getDatabase, ref, set, get, onValue } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDUCxmaCurUR3hUN0ZF4x08S6cn3zddjNo",
+  authDomain: "nizamly-tech.firebaseapp.com",
+  databaseURL: "https://nizamly-tech-default-rtdb.firebaseio.com",
+  projectId: "nizamly-tech",
+  storageBucket: "nizamly-tech.firebasestorage.app",
+  messagingSenderId: "67292320154",
+  appId: "1:67292320154:web:d93cb4735f66b6c4f46a23"
+};
+
+  const fbApp = initializeApp(firebaseConfig);
+  _db = getDatabase(fbApp);
+  _ref = ref; _set = set; _get = get; _onValue = onValue;
+}
+
+// Initialize Firebase on page load
+initFirebase().then(() => {
+  console.log('Firebase ready');
+}).catch(e => console.error('Firebase init failed:', e));
+
+const LOGO_B64 = 'logo.png';
+const CASHIER_B64 = 'cashier.png';
+const STORAGE_KEY = 'nizamly_data';
+
+function getDefaultData() {
+  return {"hero": {"titleEn": "We Build Digital Solutions That Grow Your Business", "titleAr": "نبني حلولاً رقمية تنمي أعمالك", "subEn": "From stunning websites to powerful cashier systems and advanced security — we deliver everything your business needs.", "subAr": "من المواقع الإلكترونية الاحترافية إلى أنظمة الكاشير والحماية المتطورة — نقدم كل ما تحتاجه لتنمية أعمالك.", "stats": {"projects": "200", "clients": "150", "years": "5", "satisfaction": "99"}, "instagram": "https://www.instagram.com/nizamlytech/", "location": "Cairo, Egypt", "locationAr": "القاهرة، مصر"}, "pricing": {"websites": {"starter": {"price": "3,000", "featuresEn": "Up to 5 pages\nMobile responsive\nContact form\n1 month support", "featuresAr": "حتى 5 صفحات\nمتوافق مع الجوال\nنموذج تواصل\nشهر دعم"}, "business": {"price": "6,000", "featuresEn": "Up to 15 pages\nE-commerce ready\nSEO optimization\nArabic & English\n3 months support", "featuresAr": "حتى 15 صفحة\nمتجر إلكتروني\nتحسين SEO\nعربي وإنجليزي\n3 أشهر دعم"}, "enterprise": {"price": "5K – 100K", "featuresEn": "Unlimited pages\nCustom web app\nAPI integrations\n1 year support", "featuresAr": "صفحات غير محدودة\nتطبيق ويب مخصص\nتكاملات API\nسنة دعم كاملة"}}, "cashier": {"starter": {"price": "2,500", "featuresEn": "1 POS terminal\nBasic inventory\nDaily reports\n6 months support", "featuresAr": "جهاز كاشير واحد\nمخزون أساسي\nتقارير يومية\n6 أشهر دعم"}, "business": {"price": "7,500", "featuresEn": "2 POS terminals\nAdvanced inventory\nCloud sync & backup\nMulti-user access\n1 year support", "featuresAr": "جهازا كاشير\nمخزون متقدم\nمزامنة سحابية\nوصول متعدد المستخدمين\nسنة دعم"}, "enterprise": {"price": "750 – 50K", "featuresEn": "Unlimited terminals\nCentral dashboard\nChain management\nPriority support", "featuresAr": "أجهزة غير محدودة\nلوحة تحكم مركزية\nإدارة السلسلة\nدعم أولوية"}}, "security": {"starter": {"price": "2,000", "featuresEn": "4 HD cameras\nDVR recorder\nMobile app access\n1 year warranty", "featuresAr": "4 كاميرات HD\nجهاز تسجيل DVR\nتطبيق جوال\nضمان سنة"}, "business": {"price": "5,000", "featuresEn": "8 cameras (4K)\nNVR cloud storage\nAccess control system\nAlarm integration\n2 year warranty", "featuresAr": "8 كاميرات 4K\nتخزين سحابي NVR\nنظام تحكم في الوصول\nربط نظام إنذار\nضمان سنتين"}, "enterprise": {"price": "500 – 15K", "featuresEn": "16+ cameras\nBiometric access\nSecurity room setup\n24/7 monitoring", "featuresAr": "16+ كاميرا\nوصول بيومتري\nغرفة مراقبة\nمراقبة على مدار الساعة"}}}, "portfolio": [{"title": "Lavwar — Website", "url": "https://lavwar.github.io/Lavwar/", "tagEn": "Website", "tagAr": "موقع إلكتروني", "descEn": "A modern, stylish website built and delivered by Nizamly Tech.", "descAr": "موقع إلكتروني حديث وأنيق تم تصميمه وتسليمه بواسطة نظاملي تك.", "imgType": "url", "imgSrc": ""}, {"title": "Lavwar — Cashier POS", "url": "https://lavwar.github.io/Lavwar/", "tagEn": "Cashier System", "tagAr": "نظام كاشير", "descEn": "A full Arabic/English POS system built for Lavwar bakery chain.", "descAr": "نظام كاشير كامل بالعربية والإنجليزية لسلسلة لافوار للمخابز.", "imgType": "b64", "imgSrc": "__CASHIER__"}], "testimonials": [{"name": "Zyad Abd Elnaeem", "role": "Bakery Owner", "roleAr": "صاحب مخبز", "stars": 5, "textEn": "They helped us make a lot of profit thanks to their amazing team and the cashier system they built for us. Highly recommended!", "textAr": "ساعدونا في تحقيق أرباح كبيرة بفضل فريقهم الرائع ونظام الكاشير الذي بنوه لنا. أنصح بهم بشدة!"}], "faq": [{"qEn": "How long does it take to build a website?", "qAr": "كم يستغرق بناء الموقع الإلكتروني؟", "aEn": "Typically 5–14 business days depending on the package. Starter sites take about 5 days, Business sites 10–14 days.", "aAr": "عادةً من 5 إلى 14 يوم عمل حسب الباقة. مواقع البداية تستغرق 5 أيام، والأعمال 10-14 يوماً."}, {"qEn": "Do you offer payment in installments?", "qAr": "هل تتيحون الدفع بالتقسيط؟", "aEn": "Yes! Typically 50% upfront and 50% on delivery. Contact us to arrange a plan.", "aAr": "نعم! عادةً 50% مقدماً و50% عند التسليم. تواصل معنا لترتيب خطة تناسبك."}, {"qEn": "Will my website work on mobile phones?", "qAr": "هل سيعمل موقعي على الهواتف المحمولة؟", "aEn": "Absolutely. Every website we build is fully responsive and tested on all screen sizes.", "aAr": "بالطبع. كل موقع نبنيه يكون متجاوباً تماماً ومختبراً على جميع أحجام الشاشات."}, {"qEn": "Do you install the systems on-site?", "qAr": "هل تقومون بالتركيب في الموقع؟", "aEn": "Yes, our team handles full on-site installation, setup, and training across Cairo.", "aAr": "نعم، يتولى فريقنا التركيب الكامل والإعداد والتدريب في القاهرة والمناطق المحيطة."}, {"qEn": "What happens after delivery?", "qAr": "ماذا يحدث بعد التسليم؟", "aEn": "Every package includes a support period (1 month to 1 year). We also offer ongoing maintenance.", "aAr": "كل باقة تشمل فترة دعم (من شهر إلى سنة حسب الخطة). كما نتوفر لعقود صيانة مستمرة."}], "submissions": []};
+}
+
+async function getData() {
+  try {
+    // Load site content and submissions separately
+    const [siteSnap, subsSnap] = await Promise.all([
+      _get(_ref(_db, 'siteData')),
+      _get(_ref(_db, 'submissions'))
+    ]);
+    const d = siteSnap.exists()
+      ? Object.assign({}, getDefaultData(), siteSnap.val())
+      : getDefaultData();
+    // Load submissions from separate path
+    if (subsSnap.exists()) {
+      const raw = subsSnap.val();
+      d.submissions = Array.isArray(raw) ? raw : Object.values(raw);
+    } else {
+      d.submissions = [];
+    }
+    return d;
+  } catch(e) {
+    console.warn('Firebase read error:', e);
+    return getDefaultData();
+  }
+}
+
+async function saveData(data) {
+  try {
+    // Save site content WITHOUT submissions (to avoid size limit)
+    const siteData = Object.assign({}, data);
+    delete siteData.submissions;
+    await _set(_ref(_db, 'siteData'), siteData);
+    return true;
+  } catch(e) {
+    console.error('Firebase save error:', e);
+    showToast('❌ Save failed: ' + e.message);
+    return false;
+  }
+}
+
+async function saveSubmissions(subs) {
+  try {
+    await _set(_ref(_db, 'submissions'), subs);
+    return true;
+  } catch(e) {
+    console.error('Firebase submissions save error:', e);
+    return false;
+  }
+}
+
+// ── AUTH ──
+let adminPass = localStorage.getItem('nizamly_admin_pass') || 'nizamly2025';
+
+window.addEventListener('DOMContentLoaded', async () => {
+  // Wait for Firebase to be ready
+  let tries = 0;
+  while (!_db && tries < 20) { await new Promise(r => setTimeout(r, 200)); tries++; }
+  if (localStorage.getItem('nizamly_admin_logged_in') === '1') {
+    document.getElementById('login-screen').style.display = 'none';
+    loadAll();
+  }
+});
+
+async function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  const btn = document.querySelector('.login-btn');
+  if (btn) { btn.textContent = 'Logging in...'; btn.disabled = true; }
+
+  let loggedIn = false;
+  let userRole = 'super';
+  let userName = u;
+
+  // Check default admin account
+  if (u === 'admin' && p === adminPass) {
+    loggedIn = true;
+    userRole = 'super';
+    userName = 'Admin';
+  }
+
+  // Check Firebase users (wait for Firebase)
+  if (!loggedIn && _db) {
+    try {
+      const snap = await _get(_ref(_db, 'adminUsers'));
+      if (snap.exists()) {
+        const users = Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val());
+        const found = users.find(usr =>
+          usr.username === u &&
+          usr.active !== false &&
+          (usr.password === btoa(p) || usr.password === p)
+        );
+        if (found) {
+          loggedIn = true;
+          userRole = found.role || 'viewer';
+          userName = found.username;
+          // Update lastLogin
+          found.lastLogin = new Date().toLocaleString();
+          await _set(_ref(_db, 'adminUsers'), users);
+        }
+      }
+    } catch(e) { console.warn('Firebase user check error:', e); }
+  }
+
+  if (loggedIn) {
+    localStorage.setItem('nizamly_admin_logged_in', '1');
+    localStorage.setItem('nizamly_admin_user', userName);
+    localStorage.setItem('nizamly_admin_role', userRole);
+    // Save custom permissions if role is custom
+    if (userRole === 'custom') {
+      const snap2 = await _get(_ref(_db, 'adminUsers'));
+      if (snap2.exists()) {
+        const users2 = Array.isArray(snap2.val()) ? snap2.val() : Object.values(snap2.val());
+        const found2 = users2.find(u => u.username === userName);
+        if (found2?.permissions) localStorage.setItem('nizamly_admin_perms', JSON.stringify(found2.permissions));
+      }
+    }
+    document.getElementById('login-screen').style.display = 'none';
+    applyRoleRestrictions(userRole);
+    loadAll();
+    logActivity('🔐 Login', `User "${userName}" logged in (role: ${userRole})`);
+    showToast('✅ Welcome, ' + userName + '!');
+  } else {
+    if (errEl) errEl.style.display = 'block';
+    if (btn) { btn.textContent = 'Login →'; btn.disabled = false; }
+  }
+}
+window.doLogin = doLogin;
+function doLogout() { localStorage.removeItem('nizamly_admin_logged_in'); location.reload(); }
+window.doLogout = doLogout;
+function changePassword() {
+  const cur=document.getElementById('cur-pass').value;
+  const nw=document.getElementById('new-pass').value;
+  const cf=document.getElementById('confirm-pass').value;
+  if(cur!==adminPass){showToast('❌ Wrong current password');return;}
+  if(nw!==cf){showToast('❌ Passwords do not match');return;}
+  if(nw.length<6){showToast('❌ Too short (min 6 chars)');return;}
+  adminPass=nw; localStorage.setItem('nizamly_admin_pass',nw);
+  showToast('✅ Password updated!');
+}
+
+// ── NAV ──
+function showPage(id) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+
+  // Show target page
+  const page = document.getElementById('page-' + id);
+  if (page) {
+    page.classList.add('active');
+    // Special livechat layout
+    if (id === 'livechat') {
+      page.style.padding = '1rem 2rem';
+    }
+  }
+
+  // Highlight nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if ((n.getAttribute('onclick')||'').includes("'"+id+"'")) n.classList.add('active');
+  });
+
+  const titles = {
+    dashboard:'📊 Dashboard', submissions:'📬 Submissions',
+    livechat:'💬 Live Chat', hero:'🏠 Hero & Stats',
+    pricing:'💰 Pricing', portfolio:'🖼️ Portfolio',
+    testimonials:'⭐ Testimonials', faq:'❓ FAQ',
+    crm:'👥 CRM — Clients', projects:'📋 Projects',
+    revenue:'💵 Revenue', invoices:'🧾 Invoices',
+    coupons:'🏷️ Coupons', 'newsletter-admin':'📧 Newsletter',
+    profit:'📈 Profit Calc', activity:'📜 Activity Log',
+    users:'👥 Users & Roles', settings:'🔧 Settings'
+  };
+  const el = document.getElementById('topbar-title');
+  if (el) el.textContent = titles[id] || id;
+}
+window.showPage = showPage;
+
+// Init: show dashboard on load
+document.addEventListener('DOMContentLoaded', () => {
+  const dash = document.getElementById('page-dashboard');
+  if (dash) dash.classList.add('active');
+});
+
+// dashboard init handled in showPage
+
+function switchPTab(tab,el) {
+  document.querySelectorAll('.pricing-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ptab-admin').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pp-'+tab).classList.add('active');
+  el.classList.add('active');
+}
+window.switchPTab = switchPTab;
+window.doLogout = doLogout;
+window.changePassword = changePassword;
+
+// ── LOAD ALL ──
+async function loadAll() {
+  showToast('🔄 Loading from Firebase...');
+  // Listen for real-time submission updates
+  if (_db && !window._subsListening) {
+    window._subsListening = true;
+    _onValue(_ref(_db, 'submissions'), (snap) => {
+      const subs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+      loadSubmissions({submissions: subs});
+      document.getElementById('d-subs').textContent = subs.length;
+      document.getElementById('sub-badge').textContent = subs.length;
+    });
+  }
+  const d = await getData();
+  loadSubmissions(d);
+  loadHero(d);
+  loadPricing(d);
+  loadPortfolio(d);
+  loadTestimonials(d);
+  loadFaq(d);
+  document.getElementById('d-subs').textContent = (d.submissions||[]).length;
+  document.getElementById('d-portfolio').textContent = (d.portfolio||[]).length;
+  document.getElementById('d-reviews').textContent = (d.testimonials||[]).length;
+  document.getElementById('d-faqs').textContent = (d.faq||[]).length;
+  document.getElementById('sub-badge').textContent = (d.submissions||[]).length;
+  showToast('✅ Data loaded!');
+}
+
+// ── SUBMISSIONS ──
+function loadSubmissions(d) {
+  const subs = d.submissions || [];
+  const statusColors = {new:'badge-new', read:'badge-yellow', done:'badge-green'};
+  const statusLabels = {new:'🔴 New', read:'🟡 In Progress', done:'🟢 Done'};
+  const renderCard = (s,i) => `
+    <div class="submission-card" onclick="openSubModal(${i})">
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem;">
+          <div class="sub-name">${s.name||'Unknown'}</div>
+          <span class="badge badge-blue">${s.service||'N/A'}</span>
+          <span class="badge ${statusColors[s.status||'new']||'badge-new'}">${statusLabels[s.status||'new']||'🔴 New'}</span>
+        </div>
+        <div class="sub-meta">📧 ${s.email||'—'} · 📞 ${s.phone||'—'} · 🕐 ${s.date||'—'}</div>
+        ${s.message && s.message!=='—' ? `<div class="sub-msg" style="margin-top:.5rem;max-height:60px;overflow:hidden;">${s.message}</div>`:''}
+        ${s.notes ? `<div style="margin-top:.4rem;font-size:.78rem;color:var(--blue);">📝 ${s.notes}</div>`:''}
+      </div>
+      <div class="sub-actions" onclick="event.stopPropagation()">
+        <a href="mailto:${s.email}" class="btn btn-success">📧 Reply</a>
+        <button class="btn btn-ghost" onclick="openSubModal(${i})">👁️ View</button>
+        <button class="btn btn-danger" onclick="deleteSubmission(${i})">🗑️</button>
+      </div>
+    </div>`;
+  const listEl = document.getElementById('submissions-list');
+  const dashEl = document.getElementById('dash-submissions');
+  if (subs.length === 0) {
+    listEl.innerHTML = '<p style="color:var(--gray);">No submissions yet.</p>';
+    dashEl.innerHTML = '<p style="color:var(--gray);">No submissions yet.</p>';
+  } else {
+    listEl.innerHTML = subs.map((s,i)=>renderCard(s,i)).join('');
+    dashEl.innerHTML = subs.slice(0,3).map((s,i)=>renderCard(s,i)).join('');
+  }
+}
+window.deleteSubmission = async function(i) {
+  try {
+    const snap = await _get(_ref(_db, 'submissions'));
+    const subs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    subs.splice(i, 1);
+    await _set(_ref(_db, 'submissions'), subs);
+    loadAll();
+    showToast('🗑️ Deleted');
+  } catch(e) { showToast('❌ Error: ' + e.message); }
+};
+window.clearSubmissions = async function() {
+  if(!confirm('Clear all submissions?')) return;
+  try {
+    await _set(_ref(_db, 'submissions'), []);
+    loadAll();
+    showToast('✅ Cleared');
+  } catch(e) { showToast('❌ Error: ' + e.message); }
+};
+
+// ── HERO ──
+function loadHero(d) {
+  const h = d.hero;
+  const set = (id,val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
+  set('h-subEn', h.subEn); set('h-subAr', h.subAr);
+  set('h-stat-projects', h.stats.projects); set('h-stat-clients', h.stats.clients);
+  set('h-stat-years', h.stats.years); set('h-stat-satisfaction', h.stats.satisfaction);
+  set('h-location', h.location); set('h-locationAr', h.locationAr);
+  set('h-instagram', h.instagram);
+}
+
+// ── PRICING ──
+function loadPricing(d) {
+  const p = d.pricing;
+  const set = (id,val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
+  set('p-w-s-price',p.websites.starter.price); set('p-w-s-fEn',p.websites.starter.featuresEn); set('p-w-s-fAr',p.websites.starter.featuresAr);
+  set('p-w-b-price',p.websites.business.price); set('p-w-b-fEn',p.websites.business.featuresEn); set('p-w-b-fAr',p.websites.business.featuresAr);
+  set('p-w-e-price',p.websites.enterprise.price); set('p-w-e-fEn',p.websites.enterprise.featuresEn); set('p-w-e-fAr',p.websites.enterprise.featuresAr);
+  set('p-c-s-price',p.cashier.starter.price); set('p-c-s-fEn',p.cashier.starter.featuresEn); set('p-c-s-fAr',p.cashier.starter.featuresAr);
+  set('p-c-b-price',p.cashier.business.price); set('p-c-b-fEn',p.cashier.business.featuresEn); set('p-c-b-fAr',p.cashier.business.featuresAr);
+  set('p-c-e-price',p.cashier.enterprise.price); set('p-c-e-fEn',p.cashier.enterprise.featuresEn); set('p-c-e-fAr',p.cashier.enterprise.featuresAr);
+  set('p-s-s-price',p.security.starter.price); set('p-s-s-fEn',p.security.starter.featuresEn); set('p-s-s-fAr',p.security.starter.featuresAr);
+  set('p-s-b-price',p.security.business.price); set('p-s-b-fEn',p.security.business.featuresEn); set('p-s-b-fAr',p.security.business.featuresAr);
+  set('p-s-e-price',p.security.enterprise.price); set('p-s-e-fEn',p.security.enterprise.featuresEn); set('p-s-e-fAr',p.security.enterprise.featuresAr);
+}
+
+// ── PORTFOLIO ──
+function loadPortfolio(d) {
+  const ed = document.getElementById('portfolio-editor');
+  ed.innerHTML = '';
+  (d.portfolio||[]).forEach((p,i) => addPortfolioCard(p,i));
+}
+function addPortfolioCard(p, idx) {
+  const ed = document.getElementById('portfolio-editor');
+  const i = idx !== undefined ? idx : ed.children.length;
+  p = p || {};
+  const div = document.createElement('div');
+  div.className = 'form-card';
+  div.dataset.imgSrc = p.imgSrc || '';
+  div.innerHTML = `
+    <div class="form-card-title">Project ${i+1}
+      <button class="btn btn-danger" style="padding:.3rem .8rem;" onclick="this.closest('.form-card').remove();showToast('🗑️ Removed')">🗑️ Remove</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Title</label><input class="form-input pf-title" value="${p.title||''}"/></div>
+      <div class="form-group"><label class="form-label">Live URL</label><input class="form-input pf-url" value="${p.url||''}"/></div>
+      <div class="form-group"><label class="form-label">Tag (EN)</label><input class="form-input pf-tagEn" value="${p.tagEn||''}"/></div>
+      <div class="form-group"><label class="form-label">Tag (AR)</label><input class="form-input pf-tagAr" value="${p.tagAr||''}" dir="rtl"/></div>
+      <div class="form-group full"><label class="form-label">Description (EN)</label><input class="form-input pf-descEn" value="${p.descEn||''}"/></div>
+      <div class="form-group full"><label class="form-label">Description (AR)</label><input class="form-input pf-descAr" value="${p.descAr||''}" dir="rtl"/></div>
+    </div>`;
+  ed.appendChild(div);
+}
+window.addNewPortfolioCard = function() { addPortfolioCard(null); };
+
+// ── TESTIMONIALS ──
+function loadTestimonials(d) {
+  const ed = document.getElementById('testimonials-editor');
+  ed.innerHTML = '';
+  (d.testimonials||[]).forEach((t,i) => addTestimonialCard(t,i));
+}
+function addTestimonialCard(t, idx) {
+  const ed = document.getElementById('testimonials-editor');
+  const i = idx !== undefined ? idx : ed.children.length;
+  t = t || {stars:5};
+  const stars = t.stars||5;
+  const div = document.createElement('div');
+  div.className = 'form-card';
+  div.innerHTML = `
+    <div class="form-card-title">Review ${i+1}
+      <button class="btn btn-danger" style="padding:.3rem .8rem;" onclick="this.closest('.form-card').remove();showToast('🗑️ Removed')">🗑️</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Name</label><input class="form-input tm-name" value="${t.name||''}"/></div>
+      <div class="form-group"><label class="form-label">Role (EN)</label><input class="form-input tm-role" value="${t.role||''}"/></div>
+      <div class="form-group"><label class="form-label">Role (AR)</label><input class="form-input tm-roleAr" value="${t.roleAr||''}" dir="rtl"/></div>
+      <div class="form-group">
+        <label class="form-label">Stars</label>
+        <div class="stars-row" id="stars-row-${i}">${[1,2,3,4,5].map(s=>`<span class="star ${s<=stars?'on':''}" onclick="setStar(this.parentElement,${s})">${s<=stars?'★':'☆'}</span>`).join('')}</div>
+        <input type="hidden" class="tm-stars" value="${stars}"/>
+      </div>
+      <div class="form-group full"><label class="form-label">Review (EN)</label><textarea class="form-input tm-textEn">${t.textEn||''}</textarea></div>
+      <div class="form-group full"><label class="form-label">Review (AR)</label><textarea class="form-input tm-textAr" dir="rtl">${t.textAr||''}</textarea></div>
+    </div>`;
+  ed.appendChild(div);
+}
+window.addNewTestimonialCard = function() { addTestimonialCard(null); };
+window.setStar = function(row, val) {
+  row.querySelectorAll('.star').forEach((s,i)=>{s.classList.toggle('on',i<val);s.textContent=i<val?'★':'☆';});
+  row.parentElement.querySelector('.tm-stars').value = val;
+};
+
+// ── FAQ ──
+function loadFaq(d) {
+  const ed = document.getElementById('faq-editor');
+  ed.innerHTML = '';
+  (d.faq||[]).forEach((f,i) => addFaqCard(f,i));
+}
+function addFaqCard(f, idx) {
+  const ed = document.getElementById('faq-editor');
+  const i = idx !== undefined ? idx : ed.children.length;
+  f = f || {};
+  const div = document.createElement('div');
+  div.className = 'form-card';
+  div.innerHTML = `
+    <div class="form-card-title">Q${i+1}
+      <button class="btn btn-danger" style="padding:.3rem .8rem;" onclick="this.closest('.form-card').remove();showToast('🗑️ Removed')">🗑️</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Question (EN)</label><input class="form-input fq-qEn" value="${f.qEn||''}"/></div>
+      <div class="form-group"><label class="form-label">Question (AR)</label><input class="form-input fq-qAr" value="${f.qAr||''}" dir="rtl"/></div>
+      <div class="form-group full"><label class="form-label">Answer (EN)</label><textarea class="form-input fq-aEn">${f.aEn||''}</textarea></div>
+      <div class="form-group full"><label class="form-label">Answer (AR)</label><textarea class="form-input fq-aAr" dir="rtl">${f.aAr||''}</textarea></div>
+    </div>`;
+  ed.appendChild(div);
+}
+window.addNewFaqCard = function() { addFaqCard(null); };
+
+// ── SAVE ALL TO FIREBASE ──
+window.saveAll = async function() {
+  showToast('💾 Saving to Firebase...');
+  const d = await getData();
+
+  // Hero
+  d.hero.subEn = document.getElementById('h-subEn').value;
+  d.hero.subAr = document.getElementById('h-subAr').value;
+  d.hero.stats.projects = document.getElementById('h-stat-projects').value;
+  d.hero.stats.clients = document.getElementById('h-stat-clients').value;
+  d.hero.stats.years = document.getElementById('h-stat-years').value;
+  d.hero.stats.satisfaction = document.getElementById('h-stat-satisfaction').value;
+  d.hero.location = document.getElementById('h-location').value;
+  d.hero.locationAr = document.getElementById('h-locationAr').value;
+  d.hero.instagram = document.getElementById('h-instagram').value;
+
+  // Pricing
+  const g = id => document.getElementById(id)?.value || '';
+  d.pricing.websites.starter   = {price:g('p-w-s-price'),featuresEn:g('p-w-s-fEn'),featuresAr:g('p-w-s-fAr')};
+  d.pricing.websites.business  = {price:g('p-w-b-price'),featuresEn:g('p-w-b-fEn'),featuresAr:g('p-w-b-fAr')};
+  d.pricing.websites.enterprise= {price:g('p-w-e-price'),featuresEn:g('p-w-e-fEn'),featuresAr:g('p-w-e-fAr')};
+  d.pricing.cashier.starter    = {price:g('p-c-s-price'),featuresEn:g('p-c-s-fEn'),featuresAr:g('p-c-s-fAr')};
+  d.pricing.cashier.business   = {price:g('p-c-b-price'),featuresEn:g('p-c-b-fEn'),featuresAr:g('p-c-b-fAr')};
+  d.pricing.cashier.enterprise = {price:g('p-c-e-price'),featuresEn:g('p-c-e-fEn'),featuresAr:g('p-c-e-fAr')};
+  d.pricing.security.starter   = {price:g('p-s-s-price'),featuresEn:g('p-s-s-fEn'),featuresAr:g('p-s-s-fAr')};
+  d.pricing.security.business  = {price:g('p-s-b-price'),featuresEn:g('p-s-b-fEn'),featuresAr:g('p-s-b-fAr')};
+  d.pricing.security.enterprise= {price:g('p-s-e-price'),featuresEn:g('p-s-e-fEn'),featuresAr:g('p-s-e-fAr')};
+
+  // Portfolio
+  d.portfolio = [];
+  document.querySelectorAll('#portfolio-editor .form-card').forEach(card => {
+    const imgSrc = card.dataset.imgSrc || '';
+    d.portfolio.push({
+      title:  card.querySelector('.pf-title')?.value||'',
+      url:    card.querySelector('.pf-url')?.value||'',
+      tagEn:  card.querySelector('.pf-tagEn')?.value||'',
+      tagAr:  card.querySelector('.pf-tagAr')?.value||'',
+      descEn: card.querySelector('.pf-descEn')?.value||'',
+      descAr: card.querySelector('.pf-descAr')?.value||'',
+      imgSrc: imgSrc
+    });
+  });
+  // Restore cashier image
+  d.portfolio.forEach(p => { if (p.title.toLowerCase().includes('cashier') && !p.imgSrc) p.imgSrc = '__CASHIER__'; });
+
+  // Testimonials
+  d.testimonials = [];
+  document.querySelectorAll('#testimonials-editor .form-card').forEach(card => {
+    d.testimonials.push({
+      name:   card.querySelector('.tm-name')?.value||'',
+      role:   card.querySelector('.tm-role')?.value||'',
+      roleAr: card.querySelector('.tm-roleAr')?.value||'',
+      stars:  parseInt(card.querySelector('.tm-stars')?.value)||5,
+      textEn: card.querySelector('.tm-textEn')?.value||'',
+      textAr: card.querySelector('.tm-textAr')?.value||''
+    });
+  });
+
+  // FAQ
+  d.faq = [];
+  document.querySelectorAll('#faq-editor .form-card').forEach(card => {
+    d.faq.push({
+      qEn: card.querySelector('.fq-qEn')?.value||'',
+      qAr: card.querySelector('.fq-qAr')?.value||'',
+      aEn: card.querySelector('.fq-aEn')?.value||'',
+      aAr: card.querySelector('.fq-aAr')?.value||''
+    });
+  });
+
+  const ok = await saveData(d);
+  if (ok) {
+    showToast('✅ Saved to Firebase! Website updated live!');
+    // Refresh counts
+    document.getElementById('d-portfolio').textContent = d.portfolio.length;
+    document.getElementById('d-reviews').textContent = d.testimonials.length;
+    document.getElementById('d-faqs').textContent = d.faq.length;
+  }
+};
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+window.showToast = showToast;
+
+// ── SUBMISSION MODAL ──
+let currentSubIndex = -1;
+let currentSubs = [];
+
+window.openSubModal = async function(i) {
+  currentSubIndex = i;
+  try {
+    const snap = await _get(_ref(_db, 'submissions'));
+    currentSubs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    const s = currentSubs[i];
+    if (!s) return;
+
+    // Fill modal fields
+    document.getElementById('sm-name').value = s.name || '';
+    document.getElementById('sm-email').value = s.email || '';
+    document.getElementById('sm-phone').value = s.phone || '';
+    document.getElementById('sm-message').value = s.message || '';
+    document.getElementById('sm-notes').value = s.notes || '';
+    document.getElementById('sub-modal-date').textContent = '📅 ' + (s.date || 'Unknown date');
+    document.getElementById('sub-modal-title').textContent = (s.name || 'Unknown') + ' — ' + (s.service || 'Inquiry');
+
+    // Set service dropdown
+    const svcEl = document.getElementById('sm-service');
+    for (let opt of svcEl.options) {
+      if (opt.value === s.service || opt.text === s.service) { svcEl.value = opt.value; break; }
+    }
+    svcEl.value = s.service || svcEl.options[0].value;
+
+    // Set status
+    document.getElementById('sm-status').value = s.status || 'new';
+
+    // Set reply button
+    const subject = encodeURIComponent('Re: Your inquiry at Nizamly Tech');
+    const body = encodeURIComponent(`Dear ${s.name},\n\nThank you for contacting Nizamly Tech!\n\n`);
+    document.getElementById('sm-reply-btn').href = `mailto:${s.email}?subject=${subject}&body=${body}`;
+
+    // Mark as read if new
+    if (!s.status || s.status === 'new') {
+      currentSubs[i].status = 'read';
+      await _set(_ref(_db, 'submissions'), currentSubs);
+    }
+
+    document.getElementById('sub-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  } catch(e) {
+    showToast('❌ Error loading submission: ' + e.message);
+  }
+};
+
+function closeSubModal() {
+  document.getElementById('sub-modal').classList.remove('open');
+  document.body.style.overflow = '';
+  loadAll();
+}
+
+window.saveSubEdit = async function() {
+  if (currentSubIndex < 0) return;
+  try {
+    currentSubs[currentSubIndex] = Object.assign(currentSubs[currentSubIndex], {
+      name:    document.getElementById('sm-name').value,
+      email:   document.getElementById('sm-email').value,
+      phone:   document.getElementById('sm-phone').value,
+      message: document.getElementById('sm-message').value,
+      service: document.getElementById('sm-service').value,
+      status:  document.getElementById('sm-status').value,
+      notes:   document.getElementById('sm-notes').value,
+    });
+    await _set(_ref(_db, 'submissions'), currentSubs);
+    showToast('✅ Changes saved!');
+    closeSubModal();
+  } catch(e) {
+    showToast('❌ Save error: ' + e.message);
+  }
+};
+
+window.deleteCurrentSub = async function() {
+  if (!confirm('Delete this submission?')) return;
+  try {
+    currentSubs.splice(currentSubIndex, 1);
+    await _set(_ref(_db, 'submissions'), currentSubs);
+    showToast('🗑️ Deleted');
+    closeSubModal();
+  } catch(e) {
+    showToast('❌ Error: ' + e.message);
+  }
+};
+
+window.printSubmission = function() {
+  const s = currentSubs[currentSubIndex];
+  if (!s) return;
+  const printArea = document.getElementById('print-area');
+  printArea.innerHTML = `
+    <div style="font-family:'DM Sans',sans-serif;max-width:600px;margin:0 auto;padding:2rem;">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;padding-bottom:1rem;border-bottom:2px solid #0d1b2e;">
+        <div style="font-size:1.5rem;font-weight:900;color:#0d1b2e;">NIZAMLY TECH</div>
+        <div style="margin-left:auto;font-size:.85rem;color:#64748b;">Submission Report</div>
+      </div>
+      <h2 style="font-size:1.3rem;color:#0d1b2e;margin-bottom:1.5rem;">📬 Customer Inquiry</h2>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr style="background:#f0f4f8;">
+          <td style="padding:.8rem;font-weight:700;font-size:.85rem;width:35%;color:#0d1b2e;">Full Name</td>
+          <td style="padding:.8rem;font-size:.9rem;">${s.name||'—'}</td>
+        </tr>
+        <tr>
+          <td style="padding:.8rem;font-weight:700;font-size:.85rem;color:#0d1b2e;">Email</td>
+          <td style="padding:.8rem;font-size:.9rem;">${s.email||'—'}</td>
+        </tr>
+        <tr style="background:#f0f4f8;">
+          <td style="padding:.8rem;font-weight:700;font-size:.85rem;color:#0d1b2e;">Phone</td>
+          <td style="padding:.8rem;font-size:.9rem;">${s.phone||'—'}</td>
+        </tr>
+        <tr>
+          <td style="padding:.8rem;font-weight:700;font-size:.85rem;color:#0d1b2e;">Service</td>
+          <td style="padding:.8rem;font-size:.9rem;">${s.service||'—'}</td>
+        </tr>
+        <tr style="background:#f0f4f8;">
+          <td style="padding:.8rem;font-weight:700;font-size:.85rem;color:#0d1b2e;">Date</td>
+          <td style="padding:.8rem;font-size:.9rem;">${s.date||'—'}</td>
+        </tr>
+        <tr>
+          <td style="padding:.8rem;font-weight:700;font-size:.85rem;color:#0d1b2e;">Status</td>
+          <td style="padding:.8rem;font-size:.9rem;">${s.status||'new'}</td>
+        </tr>
+        <tr style="background:#f0f4f8;">
+          <td style="padding:.8rem;font-weight:700;font-size:.85rem;color:#0d1b2e;vertical-align:top;">Message</td>
+          <td style="padding:.8rem;font-size:.9rem;">${s.message||'—'}</td>
+        </tr>
+        ${s.notes ? `<tr><td style="padding:.8rem;font-weight:700;font-size:.85rem;color:#0d1b2e;vertical-align:top;">Admin Notes</td><td style="padding:.8rem;font-size:.9rem;">${s.notes}</td></tr>` : ''}
+      </table>
+      <div style="margin-top:2rem;padding-top:1rem;border-top:1px solid #e2e8f0;font-size:.75rem;color:#94a3b8;text-align:center;">
+        Nizamly Tech — Cairo, Egypt · @nizamlytech · Printed on ${new Date().toLocaleDateString()}
+      </div>
+    </div>`;
+  printArea.style.display = 'block';
+  window.print();
+  setTimeout(() => { printArea.style.display = 'none'; }, 1000);
+};
+
+// Keyboard close modal
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSubModal();
+});
+
+
+// ════════════════════════════════════════
+// CHARTS
+// ════════════════════════════════════════
+function renderCharts(subs) {
+  renderBarChart(subs);
+  renderDonutChart(subs);
+}
+
+function renderBarChart(subs) {
+  const container = document.getElementById('chart-submissions');
+  if (!container) return;
+  const days = [];
+  const counts = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const label = d.toLocaleDateString('en', {weekday:'short'});
+    const dateStr = d.toLocaleDateString();
+    const count = subs.filter(s => s.date && s.date.includes(dateStr)).length;
+    days.push(label); counts.push(count);
+  }
+  const max = Math.max(...counts, 1);
+  container.innerHTML = counts.map((c, i) => `
+    <div class="bar-wrap">
+      <div class="bar-val">${c}</div>
+      <div class="bar" style="height:${Math.max((c/max)*100, 4)}px"></div>
+      <div class="bar-label">${days[i]}</div>
+    </div>`).join('');
+}
+
+function renderDonutChart(subs) {
+  const canvas = document.getElementById('donut-chart');
+  const legend = document.getElementById('donut-legend');
+  if (!canvas || !legend) return;
+  const services = {};
+  subs.forEach(s => {
+    const key = (s.service || 'Other').split(' ')[0];
+    services[key] = (services[key] || 0) + 1;
+  });
+  if (Object.keys(services).length === 0) { services['No data'] = 1; }
+  const colors = ['#00c8e0','#0d7ea8','#c9933a','#10b981','#ef4444','#8b5cf6'];
+  const total = Object.values(services).reduce((a,b) => a+b, 0);
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,110,110);
+  let startAngle = -Math.PI/2;
+  const entries = Object.entries(services);
+  entries.forEach(([key, val], i) => {
+    const slice = (val/total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(55,55);
+    ctx.arc(55,55,48,startAngle,startAngle+slice);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    startAngle += slice;
+  });
+  // center hole
+  ctx.beginPath();
+  ctx.arc(55,55,28,0,Math.PI*2);
+  ctx.fillStyle = 'white';
+  ctx.fill();
+  // legend
+  legend.innerHTML = entries.map(([key,val],i) => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${colors[i%colors.length]}"></div>
+      ${key}: <strong>${val}</strong>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════
+// CRM
+// ════════════════════════════════════════
+let crmFilter = 'all';
+
+async function loadCRM() {
+  const snap = await _get(_ref(_db, 'clients'));
+  const clients = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  renderCRM(clients);
+}
+
+function renderCRM(clients) {
+  const list = document.getElementById('crm-list');
+  if (!list) return;
+  const filtered = crmFilter === 'all' ? clients : clients.filter(c => c.pipeline === crmFilter);
+  if (filtered.length === 0) {
+    list.innerHTML = '<p style="color:var(--gray);padding:1rem;">No clients yet. Convert a submission or add manually.</p>';
+    return;
+  }
+  const pipeLabels = {lead:'🔵 Lead', negotiating:'🟡 Negotiating', closed:'🟢 Closed', lost:'🔴 Lost'};
+  const pipeClass = {lead:'pipe-lead', negotiating:'pipe-negotiating', closed:'pipe-closed', lost:'pipe-lost'};
+  list.innerHTML = filtered.map((c,i) => `
+    <div class="client-card" onclick="editClientModal(${clients.indexOf(c)})">
+      <div>
+        <div class="client-name">${c.name||'Unknown'}</div>
+        <div class="client-meta">📧 ${c.email||'—'} · 📞 ${c.phone||'—'} · 🏢 ${c.service||'—'}</div>
+        ${c.notes ? `<div style="font-size:.78rem;color:var(--blue);margin-top:.3rem;">📝 ${c.notes}</div>` : ''}
+        ${c.followup ? `<div style="font-size:.78rem;color:var(--gray);margin-top:.2rem;">⏰ Follow-up: ${c.followup}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.5rem;align-items:flex-end;">
+        <span class="pipeline-badge ${pipeClass[c.pipeline]||'pipe-lead'}">${pipeLabels[c.pipeline]||'Lead'}</span>
+        ${c.value ? `<span style="font-size:.82rem;font-weight:700;color:var(--navy);">${parseInt(c.value).toLocaleString()} EGP</span>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+window.filterCRM = function(filter, el) {
+  crmFilter = filter;
+  document.querySelectorAll('.crm-filter').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  loadCRM();
+};
+
+function buildClientFormHTML(c) {
+  c = c || {};
+  return `
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="cl-name" value="${c.name||''}"/></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="cl-phone" value="${c.phone||''}"/></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="cl-email" value="${c.email||''}"/></div>
+      <div class="form-group"><label class="form-label">Service</label>
+        <select class="form-input" id="cl-service">
+          <option ${c.service==='Website'?'selected':''}>Website</option>
+          <option ${c.service==='Cashier'?'selected':''}>Cashier</option>
+          <option ${c.service==='Security'?'selected':''}>Security</option>
+          <option ${c.service==='Multiple'?'selected':''}>Multiple</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Pipeline Stage</label>
+        <select class="form-input" id="cl-pipeline">
+          <option value="lead" ${c.pipeline==='lead'?'selected':''}>🔵 Lead</option>
+          <option value="negotiating" ${c.pipeline==='negotiating'?'selected':''}>🟡 Negotiating</option>
+          <option value="closed" ${c.pipeline==='closed'?'selected':''}>🟢 Closed</option>
+          <option value="lost" ${c.pipeline==='lost'?'selected':''}>🔴 Lost</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Deal Value (EGP)</label><input class="form-input" id="cl-value" type="number" value="${c.value||''}"/></div>
+      <div class="form-group full"><label class="form-label">Notes</label><textarea class="form-input" id="cl-notes">${c.notes||''}</textarea></div>
+      <div class="form-group"><label class="form-label">Follow-up Date</label><input class="form-input" type="date" id="cl-followup" value="${c.followup||''}"/></div>
+    </div>`;
+}
+
+window.addClientModal = function() {
+  openGenericModal('➕ Add Client', buildClientFormHTML(), async () => {
+    const snap = await _get(_ref(_db, 'clients'));
+    const clients = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    clients.push(getClientFormValues());
+    await _set(_ref(_db, 'clients'), clients);
+    loadCRM(); showToast('✅ Client added!');
+  });
+};
+
+window.editClientModal = async function(i) {
+  const snap = await _get(_ref(_db, 'clients'));
+  const clients = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  openGenericModal('✏️ Edit Client', buildClientFormHTML(clients[i]), async () => {
+    clients[i] = getClientFormValues();
+    await _set(_ref(_db, 'clients'), clients);
+    loadCRM(); showToast('✅ Client updated!');
+  }, async () => {
+    if (!confirm('Delete this client?')) return;
+    clients.splice(i,1);
+    await _set(_ref(_db, 'clients'), clients);
+    loadCRM(); showToast('🗑️ Deleted');
+  });
+};
+
+function getClientFormValues() {
+  return {
+    name: document.getElementById('cl-name')?.value||'',
+    phone: document.getElementById('cl-phone')?.value||'',
+    email: document.getElementById('cl-email')?.value||'',
+    service: document.getElementById('cl-service')?.value||'',
+    pipeline: document.getElementById('cl-pipeline')?.value||'lead',
+    value: document.getElementById('cl-value')?.value||'',
+    notes: document.getElementById('cl-notes')?.value||'',
+    followup: document.getElementById('cl-followup')?.value||'',
+  };
+}
+
+// ════════════════════════════════════════
+// PROJECTS
+// ════════════════════════════════════════
+async function loadProjects() {
+  const snap = await _get(_ref(_db, 'projects'));
+  const projects = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  renderProjects(projects);
+}
+
+function renderProjects(projects) {
+  const list = document.getElementById('projects-list');
+  if (!list) return;
+  if (projects.length === 0) {
+    list.innerHTML = '<p style="color:var(--gray);padding:1rem;">No projects yet.</p>';
+    return;
+  }
+  const statusClass = {active:'status-active', pending:'status-pending', done:'status-done', hold:'status-hold'};
+  const statusLabel = {active:'🟢 Active', pending:'🟡 Pending', done:'✅ Done', hold:'⏸ On Hold'};
+  list.innerHTML = projects.map((p,i) => `
+    <div class="project-card" onclick="editProjectModal(${i})" style="cursor:pointer;">
+      <div class="project-header">
+        <div>
+          <div class="project-name">${p.name||'Unnamed Project'}</div>
+          <div style="font-size:.78rem;color:var(--gray);margin-top:.2rem;">👤 ${p.client||'—'} · 🏷️ ${p.service||'—'} · 💰 ${p.value ? parseInt(p.value).toLocaleString()+' EGP' : '—'}</div>
+        </div>
+        <span class="status-badge ${statusClass[p.status]||'status-pending'}">${statusLabel[p.status]||'Pending'}</span>
+      </div>
+      <div class="project-progress-bar"><div class="project-progress-fill" style="width:${p.progress||0}%"></div></div>
+      <div class="project-meta">
+        <span>📊 ${p.progress||0}% Complete</span>
+        ${p.deadline ? `<span>📅 Deadline: ${p.deadline}</span>` : ''}
+        ${p.notes ? `<span>📝 ${p.notes}</span>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function buildProjectFormHTML(p) {
+  p = p || {};
+  return `
+    <div class="form-grid">
+      <div class="form-group full"><label class="form-label">Project Name</label><input class="form-input" id="pj-name" value="${p.name||''}"/></div>
+      <div class="form-group"><label class="form-label">Client Name</label><input class="form-input" id="pj-client" value="${p.client||''}"/></div>
+      <div class="form-group"><label class="form-label">Service Type</label>
+        <select class="form-input" id="pj-service">
+          <option ${p.service==='Website'?'selected':''}>Website</option>
+          <option ${p.service==='Cashier'?'selected':''}>Cashier</option>
+          <option ${p.service==='Security'?'selected':''}>Security</option>
+          <option ${p.service==='Multiple'?'selected':''}>Multiple</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-input" id="pj-status">
+          <option value="pending" ${p.status==='pending'?'selected':''}>🟡 Pending</option>
+          <option value="active" ${p.status==='active'?'selected':''}>🟢 Active</option>
+          <option value="hold" ${p.status==='hold'?'selected':''}>⏸ On Hold</option>
+          <option value="done" ${p.status==='done'?'selected':''}>✅ Done</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Progress % (0-100)</label><input class="form-input" id="pj-progress" type="number" min="0" max="100" value="${p.progress||0}"/></div>
+      <div class="form-group"><label class="form-label">Deal Value (EGP)</label><input class="form-input" id="pj-value" type="number" value="${p.value||''}"/></div>
+      <div class="form-group"><label class="form-label">Deadline</label><input class="form-input" type="date" id="pj-deadline" value="${p.deadline||''}"/></div>
+      <div class="form-group full"><label class="form-label">Notes</label><textarea class="form-input" id="pj-notes">${p.notes||''}</textarea></div>
+    </div>`;
+}
+
+window.addProjectModal = function() {
+  openGenericModal('➕ New Project', buildProjectFormHTML(), async () => {
+    const snap = await _get(_ref(_db, 'projects'));
+    const projects = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    projects.push(getProjectFormValues());
+    await _set(_ref(_db, 'projects'), projects);
+    loadProjects(); showToast('✅ Project added!');
+  });
+};
+
+window.editProjectModal = async function(i) {
+  const snap = await _get(_ref(_db, 'projects'));
+  const projects = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  openGenericModal('✏️ Edit Project', buildProjectFormHTML(projects[i]), async () => {
+    projects[i] = getProjectFormValues();
+    await _set(_ref(_db, 'projects'), projects);
+    loadProjects(); showToast('✅ Updated!');
+  }, async () => {
+    if (!confirm('Delete project?')) return;
+    projects.splice(i,1);
+    await _set(_ref(_db, 'projects'), projects);
+    loadProjects(); showToast('🗑️ Deleted');
+  });
+};
+
+function getProjectFormValues() {
+  return {
+    name: document.getElementById('pj-name')?.value||'',
+    client: document.getElementById('pj-client')?.value||'',
+    service: document.getElementById('pj-service')?.value||'',
+    status: document.getElementById('pj-status')?.value||'pending',
+    progress: document.getElementById('pj-progress')?.value||0,
+    value: document.getElementById('pj-value')?.value||'',
+    deadline: document.getElementById('pj-deadline')?.value||'',
+    notes: document.getElementById('pj-notes')?.value||'',
+  };
+}
+
+// ════════════════════════════════════════
+// REVENUE
+// ════════════════════════════════════════
+async function loadRevenue() {
+  const snap = await _get(_ref(_db, 'deals'));
+  const deals = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  renderRevenue(deals);
+}
+
+function renderRevenue(deals) {
+  const list = document.getElementById('deals-list');
+  if (!list) return;
+  const now = new Date();
+  const thisMonth = now.getMonth() + '-' + now.getFullYear();
+  let total=0, month=0, pending=0;
+  deals.forEach(d => {
+    const amt = parseInt(d.amount)||0;
+    if (d.status==='won') { total+=amt; const dd=new Date(d.date); if((dd.getMonth()+'-'+dd.getFullYear())===thisMonth) month+=amt; }
+    if (d.status==='pending') pending+=amt;
+  });
+  const fmt = n => n.toLocaleString() + ' EGP';
+  document.getElementById('rev-total').textContent = fmt(total);
+  document.getElementById('rev-month').textContent = fmt(month);
+  document.getElementById('rev-pending').textContent = fmt(pending);
+  if (deals.length === 0) { list.innerHTML = '<p style="color:var(--gray);padding:1rem;">No deals yet.</p>'; return; }
+  list.innerHTML = `
+    <div class="deal-row" style="font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--gray);border-bottom:2px solid var(--border);">
+      <span>Client</span><span>Service</span><span>Amount</span><span>Status</span>
+    </div>` +
+    deals.map((d,i) => `
+    <div class="deal-row" onclick="editDealModal(${i})" style="cursor:pointer;">
+      <span style="font-weight:600;">${d.client||'—'}</span>
+      <span style="color:var(--gray);">${d.service||'—'}</span>
+      <span class="${d.status==='won'?'deal-won':d.status==='lost'?'deal-lost':'deal-pending-amt'}">${parseInt(d.amount||0).toLocaleString()} EGP</span>
+      <span class="badge ${d.status==='won'?'badge-green':d.status==='lost'?'badge-red':'badge-yellow'}">${d.status==='won'?'✅ Won':d.status==='lost'?'❌ Lost':'⏳ Pending'}</span>
+    </div>`).join('');
+}
+
+function buildDealFormHTML(d) {
+  d = d || {};
+  return `
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Client Name</label><input class="form-input" id="dl-client" value="${d.client||''}"/></div>
+      <div class="form-group"><label class="form-label">Service</label><input class="form-input" id="dl-service" value="${d.service||''}"/></div>
+      <div class="form-group"><label class="form-label">Amount (EGP)</label><input class="form-input" id="dl-amount" type="number" value="${d.amount||''}"/></div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-input" id="dl-status">
+          <option value="pending" ${d.status==='pending'?'selected':''}>⏳ Pending</option>
+          <option value="won" ${d.status==='won'?'selected':''}>✅ Won</option>
+          <option value="lost" ${d.status==='lost'?'selected':''}>❌ Lost</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="dl-date" value="${d.date||new Date().toISOString().split('T')[0]}"/></div>
+      <div class="form-group full"><label class="form-label">Notes</label><textarea class="form-input" id="dl-notes">${d.notes||''}</textarea></div>
+    </div>`;
+}
+
+window.addDealModal = function() {
+  openGenericModal('➕ Add Deal', buildDealFormHTML(), async () => {
+    const snap = await _get(_ref(_db, 'deals'));
+    const deals = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    deals.unshift({client:document.getElementById('dl-client')?.value, service:document.getElementById('dl-service')?.value, amount:document.getElementById('dl-amount')?.value, status:document.getElementById('dl-status')?.value, date:document.getElementById('dl-date')?.value, notes:document.getElementById('dl-notes')?.value});
+    await _set(_ref(_db, 'deals'), deals);
+    loadRevenue(); showToast('✅ Deal added!');
+  });
+};
+
+window.editDealModal = async function(i) {
+  const snap = await _get(_ref(_db, 'deals'));
+  const deals = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  openGenericModal('✏️ Edit Deal', buildDealFormHTML(deals[i]), async () => {
+    deals[i] = {client:document.getElementById('dl-client')?.value, service:document.getElementById('dl-service')?.value, amount:document.getElementById('dl-amount')?.value, status:document.getElementById('dl-status')?.value, date:document.getElementById('dl-date')?.value, notes:document.getElementById('dl-notes')?.value};
+    await _set(_ref(_db, 'deals'), deals);
+    loadRevenue(); showToast('✅ Updated!');
+  }, async () => {
+    if (!confirm('Delete deal?')) return;
+    deals.splice(i,1);
+    await _set(_ref(_db, 'deals'), deals);
+    loadRevenue(); showToast('🗑️ Deleted');
+  });
+};
+
+// ════════════════════════════════════════
+// FOLLOW-UP REMINDERS
+// ════════════════════════════════════════
+async function loadFollowups() {
+  const snap = await _get(_ref(_db, 'followups'));
+  const followups = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  renderFollowups(followups);
+}
+
+function renderFollowups(followups) {
+  const list = document.getElementById('followups-list');
+  if (!list) return;
+  if (followups.length === 0) { list.innerHTML = '<p style="color:var(--gray);">No follow-ups scheduled.</p>'; return; }
+  const today = new Date().toISOString().split('T')[0];
+  list.innerHTML = followups.map((f,i) => {
+    const isOverdue = f.date < today;
+    const isToday = f.date === today;
+    const cls = isOverdue ? 'followup-overdue' : isToday ? 'followup-today' : '';
+    const dateCls = isOverdue ? 'date-overdue' : isToday ? 'date-today' : 'date-future';
+    const dateLabel = isOverdue ? '⚠️ Overdue' : isToday ? '📅 Today!' : f.date;
+    return `
+      <div class="followup-card ${cls}">
+        <div>
+          <div style="font-weight:700;color:var(--navy);">${f.client||'Unknown'}</div>
+          <div style="font-size:.82rem;color:var(--gray);margin-top:.2rem;">📞 ${f.contact||'—'} · ${f.note||''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;">
+          <span class="followup-date ${dateCls}">${dateLabel}</span>
+          <button class="btn btn-ghost" style="padding:.25rem .7rem;font-size:.75rem;" onclick="doneFollowup(${i})">✅ Done</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+window.addFollowupModal = function() {
+  const html = `
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Client Name</label><input class="form-input" id="fu-client"/></div>
+      <div class="form-group"><label class="form-label">Contact (Phone/Email)</label><input class="form-input" id="fu-contact"/></div>
+      <div class="form-group"><label class="form-label">Follow-up Date</label><input class="form-input" type="date" id="fu-date" value="${new Date().toISOString().split('T')[0]}"/></div>
+      <div class="form-group full"><label class="form-label">Note / Reason</label><input class="form-input" id="fu-note" placeholder="e.g. Send proposal, Check payment..."/></div>
+    </div>`;
+  openGenericModal('⏰ Add Follow-up', html, async () => {
+    const snap = await _get(_ref(_db, 'followups'));
+    const fus = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    fus.push({client:document.getElementById('fu-client')?.value, contact:document.getElementById('fu-contact')?.value, date:document.getElementById('fu-date')?.value, note:document.getElementById('fu-note')?.value});
+    fus.sort((a,b) => a.date.localeCompare(b.date));
+    await _set(_ref(_db, 'followups'), fus);
+    loadFollowups(); showToast('✅ Follow-up added!');
+  });
+};
+
+window.doneFollowup = async function(i) {
+  const snap = await _get(_ref(_db, 'followups'));
+  const fus = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  fus.splice(i,1);
+  await _set(_ref(_db, 'followups'), fus);
+  loadFollowups(); showToast('✅ Follow-up done!');
+};
+
+// ════════════════════════════════════════
+// INVOICE
+// ════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().split('T')[0];
+  const due = new Date(); due.setDate(due.getDate()+7);
+  const invDateEl = document.getElementById('inv-date');
+  const invDueEl = document.getElementById('inv-due');
+  if (invDateEl) invDateEl.value = today;
+  if (invDueEl) invDueEl.value = due.toISOString().split('T')[0];
+  calcInvTotal();
+});
+
+window.addInvItem = function() {
+  const row = document.createElement('div');
+  row.className = 'inv-item-row';
+  row.style.cssText = 'display:grid;grid-template-columns:3fr 1fr 1fr auto;gap:.5rem;margin-bottom:.5rem;';
+  row.innerHTML = `
+    <input class="form-input inv-desc" placeholder="Description"/>
+    <input class="form-input inv-qty" type="number" value="1" min="1"/>
+    <input class="form-input inv-price" type="number" value="0" placeholder="EGP"/>
+    <button class="btn btn-danger" style="padding:.3rem .6rem;" onclick="this.closest('.inv-item-row').remove();calcInvTotal()">✕</button>`;
+  document.getElementById('inv-items').appendChild(row);
+  row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calcInvTotal));
+};
+
+window.calcInvTotal = function() {
+  let total = 0;
+  document.querySelectorAll('.inv-item-row').forEach(row => {
+    const qty = parseFloat(row.querySelector('.inv-qty')?.value)||1;
+    const price = parseFloat(row.querySelector('.inv-price')?.value)||0;
+    total += qty * price;
+  });
+  const el = document.getElementById('inv-total-display');
+  if (el) el.textContent = total.toLocaleString() + ' EGP';
+};
+
+// Auto-calc on input
+document.addEventListener('input', e => {
+  if (e.target.classList.contains('inv-qty') || e.target.classList.contains('inv-price')) calcInvTotal();
+});
+
+window.printInvoice = function() {
+  const client = document.getElementById('inv-client')?.value || '—';
+  const email = document.getElementById('inv-email')?.value || '—';
+  const phone = document.getElementById('inv-phone')?.value || '—';
+  const invNum = document.getElementById('inv-num')?.value || 'INV-001';
+  const invDate = document.getElementById('inv-date')?.value || '';
+  const invDue = document.getElementById('inv-due')?.value || '';
+  const notes = document.getElementById('inv-notes')?.value || '';
+  let items = []; let total = 0;
+  document.querySelectorAll('.inv-item-row').forEach(row => {
+    const desc = row.querySelector('.inv-desc')?.value||'';
+    const qty = parseFloat(row.querySelector('.inv-qty')?.value)||1;
+    const price = parseFloat(row.querySelector('.inv-price')?.value)||0;
+    const subtotal = qty * price;
+    total += subtotal;
+    items.push({desc, qty, price, subtotal});
+  });
+  const printArea = document.getElementById('print-area');
+  printArea.innerHTML = `
+    <div style="font-family:'DM Sans',sans-serif;max-width:700px;margin:0 auto;padding:2rem;">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:3px solid #0d1b2e;">
+        <div>
+          <div style="font-size:1.6rem;font-weight:900;color:#0d1b2e;letter-spacing:-.02em;">NIZAMLY TECH</div>
+          <div style="font-size:.8rem;color:#64748b;margin-top:.2rem;">Cairo, Egypt · @nizamlytech</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:2rem;font-weight:900;color:#0d1b2e;">INVOICE</div>
+          <div style="color:#00c8e0;font-weight:700;">${invNum}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem;">
+        <div>
+          <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:.5rem;">Bill To</div>
+          <div style="font-weight:700;font-size:1rem;color:#0d1b2e;">${client}</div>
+          <div style="font-size:.85rem;color:#64748b;">${email}</div>
+          <div style="font-size:.85rem;color:#64748b;">${phone}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:.5rem;">Invoice Info</div>
+          <div style="font-size:.88rem;"><strong>Date:</strong> ${invDate}</div>
+          <div style="font-size:.88rem;"><strong>Due:</strong> ${invDue}</div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:1.5rem;">
+        <thead>
+          <tr style="background:#0d1b2e;color:white;">
+            <th style="padding:.8rem 1rem;text-align:left;font-size:.8rem;">Description</th>
+            <th style="padding:.8rem;text-align:center;font-size:.8rem;">Qty</th>
+            <th style="padding:.8rem;text-align:right;font-size:.8rem;">Price</th>
+            <th style="padding:.8rem 1rem;text-align:right;font-size:.8rem;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${items.map((item,i) => `
+          <tr style="background:${i%2===0?'#f8fafc':'white'};">
+            <td style="padding:.8rem 1rem;font-size:.88rem;">${item.desc}</td>
+            <td style="padding:.8rem;text-align:center;font-size:.88rem;">${item.qty}</td>
+            <td style="padding:.8rem;text-align:right;font-size:.88rem;">${item.price.toLocaleString()} EGP</td>
+            <td style="padding:.8rem 1rem;text-align:right;font-size:.88rem;font-weight:700;">${item.subtotal.toLocaleString()} EGP</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1.5rem;">
+        <div style="background:#0d1b2e;color:white;padding:1.2rem 2rem;border-radius:12px;text-align:right;">
+          <div style="font-size:.75rem;opacity:.7;margin-bottom:.3rem;">TOTAL AMOUNT</div>
+          <div style="font-size:1.8rem;font-weight:900;">${total.toLocaleString()} EGP</div>
+        </div>
+      </div>
+      ${notes ? `<div style="background:#f8fafc;border-radius:10px;padding:1rem;font-size:.85rem;color:#64748b;"><strong>Notes:</strong> ${notes}</div>` : ''}
+      <div style="margin-top:2rem;padding-top:1rem;border-top:1px solid #e2e8f0;font-size:.75rem;color:#94a3b8;text-align:center;">
+        Thank you for your business! · Nizamly Tech · Cairo, Egypt
+      </div>
+    </div>`;
+  printArea.style.display = 'block';
+  window.print();
+  setTimeout(() => { printArea.style.display = 'none'; }, 1000);
+};
+
+// ════════════════════════════════════════
+// EXPORT CSV
+// ════════════════════════════════════════
+window.exportCSV = async function() {
+  const snap = await _get(_ref(_db, 'submissions'));
+  const subs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  if (subs.length === 0) { showToast('⚠️ No submissions to export'); return; }
+  const headers = ['Name','Email','Phone','Service','Message','Date','Status','Notes'];
+  const rows = subs.map(s => [s.name,s.email,s.phone,s.service,s.message,s.date,s.status,s.notes].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'nizamly-submissions-' + new Date().toLocaleDateString().replace(/\//g,'-') + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('📥 CSV downloaded!');
+};
+
+window.exportRevenueCSV = async function() {
+  const snap = await _get(_ref(_db, 'deals'));
+  const deals = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  if (deals.length === 0) { showToast('⚠️ No deals to export'); return; }
+  const headers = ['Client','Service','Amount (EGP)','Status','Date','Notes'];
+  const rows = deals.map(d => [d.client,d.service,d.amount,d.status,d.date,d.notes].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'nizamly-revenue-' + new Date().toLocaleDateString().replace(/\//g,'-') + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('📥 Revenue CSV downloaded!');
+};
+
+// ════════════════════════════════════════
+// GENERIC MODAL
+// ════════════════════════════════════════
+let _modalSaveFn = null, _modalDeleteFn = null;
+
+function openGenericModal(title, bodyHTML, onSave, onDelete) {
+  _modalSaveFn = onSave;
+  _modalDeleteFn = onDelete || null;
+  let modal = document.getElementById('generic-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'generic-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(13,27,46,.85);backdrop-filter:blur(6px);z-index:9998;display:flex;align-items:center;justify-content:center;padding:1.5rem;';
+    modal.innerHTML = `
+      <div style="background:white;border-radius:20px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;">
+        <div style="background:var(--navy);color:white;padding:1.2rem 1.5rem;border-radius:20px 20px 0 0;display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-weight:700;font-size:1rem;" id="gm-title"></div>
+          <button onclick="closeGenericModal()" style="background:rgba(255,255,255,.15);border:none;color:white;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;">✕</button>
+        </div>
+        <div style="padding:1.5rem;" id="gm-body"></div>
+        <div style="padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.7rem;" id="gm-actions">
+          <button class="btn btn-primary" onclick="window._gmSave()">💾 Save</button>
+          <button class="btn btn-ghost" onclick="closeGenericModal()">Cancel</button>
+          <button class="btn btn-danger" id="gm-delete-btn" style="margin-left:auto;display:none;" onclick="window._gmDelete()">🗑️ Delete</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+  document.getElementById('gm-title').textContent = title;
+  document.getElementById('gm-body').innerHTML = bodyHTML;
+  const delBtn = document.getElementById('gm-delete-btn');
+  if (delBtn) delBtn.style.display = onDelete ? 'inline-flex' : 'none';
+  modal.style.display = 'flex';
+  window._gmSave = async () => { await _modalSaveFn(); closeGenericModal(); };
+  window._gmDelete = async () => { await _modalDeleteFn(); closeGenericModal(); };
+}
+
+function closeGenericModal() {
+  const modal = document.getElementById('generic-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+// ════════════════════════════════════════
+// PATCH loadAll TO INCLUDE NEW SECTIONS
+// ════════════════════════════════════════
+const _origLoadAll = window.loadAll ? loadAll : null;
+// Override showPage to load data for new pages
+const _origShowPage = window.showPage;
+window.showPage = function(id) {
+  _origShowPage && _origShowPage(id);
+  if (!_db) return;
+  if (id === 'crm') loadCRM();
+  else if (id === 'projects') loadProjects();
+  else if (id === 'revenue') loadRevenue();
+};
+
+// Load follow-ups and charts on dashboard load
+const _dashObs = new MutationObserver(() => {
+  if (document.getElementById('followups-list')) {
+    loadFollowups();
+    _dashObs.disconnect();
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  _dashObs.observe(document.body, {childList:true, subtree:true});
+});
+
+// Patch existing loadAll to render charts
+const __patchLoadAll = setInterval(() => {
+  if (typeof loadAll !== 'undefined' && loadAll.toString().includes('Firebase')) {
+    clearInterval(__patchLoadAll);
+    const orig = loadAll;
+    window.loadAll = async function() {
+      await orig();
+      // After subs loaded, render charts
+      try {
+        const snap = await _get(_ref(_db, 'submissions'));
+        const subs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+        renderCharts(subs);
+        loadFollowups();
+      } catch(e) {}
+    };
+  }
+}, 300);
+
+
+// ══════════════════════════════════════
+// ADMIN DARK MODE
+// ══════════════════════════════════════
+function toggleAdminDark() {
+  document.body.classList.toggle('admin-dark');
+  const isDark = document.body.classList.contains('admin-dark');
+  const btn = document.getElementById('admin-dark-btn');
+  if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('admin_dark', isDark ? '1' : '0');
+}
+window.addEventListener('DOMContentLoaded', () => {
+  if (localStorage.getItem('admin_dark') === '1') {
+    document.body.classList.add('admin-dark');
+    const btn = document.getElementById('admin-dark-btn');
+    if (btn) btn.textContent = '☀️';
+  }
+});
+
+// ══════════════════════════════════════
+// SEARCH BAR
+// ══════════════════════════════════════
+window.adminSearch = async function(query) {
+  if (!query) { loadAll(); return; }
+  query = query.toLowerCase();
+  try {
+    const snap = await _get(_ref(_db, 'submissions'));
+    const subs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    const filtered = subs.filter(s =>
+      (s.name||'').toLowerCase().includes(query) ||
+      (s.email||'').toLowerCase().includes(query) ||
+      (s.phone||'').toLowerCase().includes(query) ||
+      (s.service||'').toLowerCase().includes(query) ||
+      (s.message||'').toLowerCase().includes(query)
+    );
+    loadSubmissions({submissions: filtered});
+    showPage('submissions');
+    showToast(`🔍 Found ${filtered.length} results`);
+  } catch(e) {}
+};
+
+// ══════════════════════════════════════
+// ACTIVITY LOG
+// ══════════════════════════════════════
+function logActivity(action, details) {
+  const logs = JSON.parse(localStorage.getItem('activity_log') || '[]');
+  logs.unshift({ action, details, time: new Date().toLocaleString() });
+  if (logs.length > 100) logs.splice(100);
+  localStorage.setItem('activity_log', JSON.stringify(logs));
+}
+
+function loadActivity() {
+  const logs = JSON.parse(localStorage.getItem('activity_log') || '[]');
+  const list = document.getElementById('activity-log-list');
+  if (!list) return;
+  if (logs.length === 0) { list.innerHTML = '<p style="color:var(--gray);">No activity yet.</p>'; return; }
+  list.innerHTML = logs.map(l => `
+    <div style="display:flex;align-items:start;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--border);">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:.4rem;"></div>
+      <div>
+        <div style="font-weight:600;font-size:.88rem;color:var(--navy);">${l.action}</div>
+        <div style="font-size:.78rem;color:var(--gray);">${l.details}</div>
+        <div style="font-size:.72rem;color:var(--gray);margin-top:.2rem;">🕐 ${l.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+window.clearActivity = function() {
+  if (!confirm('Clear activity log?')) return;
+  localStorage.removeItem('activity_log');
+  loadActivity();
+  showToast('✅ Log cleared');
+};
+
+// Patch saveAll to log activity
+const _origSaveAll = window.saveAll;
+window.saveAll = async function() {
+  await _origSaveAll();
+  logActivity('💾 Settings Saved', 'Admin saved all website changes');
+};
+
+// ══════════════════════════════════════
+// COUPONS
+// ══════════════════════════════════════
+async function loadCoupons() {
+  const snap = await _get(_ref(_db, 'coupons'));
+  const coupons = snap.exists() ? snap.val() : {};
+  const list = document.getElementById('coupons-list');
+  if (!list) return;
+  const arr = Object.entries(coupons);
+  if (arr.length === 0) { list.innerHTML = '<p style="color:var(--gray);">No coupons yet.</p>'; return; }
+  list.innerHTML = arr.map(([id, c]) => `
+    <div class="submission-card" style="cursor:default;">
+      <div>
+        <div style="font-weight:700;color:var(--navy);font-size:1rem;letter-spacing:.05em;">${c.code}</div>
+        <div style="font-size:.82rem;color:var(--gray);margin-top:.2rem;">💰 ${c.discount}% discount · ${c.active ? '✅ Active' : '❌ Inactive'} · Used: ${c.uses||0} times</div>
+        ${c.expiry ? `<div style="font-size:.78rem;color:var(--gray);">📅 Expires: ${c.expiry}</div>` : ''}
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <button class="btn btn-ghost" onclick="toggleCoupon('${id}', ${!c.active})">${c.active ? '❌ Disable' : '✅ Enable'}</button>
+        <button class="btn btn-danger" onclick="deleteCoupon('${id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+window.addCouponModal = function() {
+  const html = `
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Coupon Code</label><input class="form-input" id="cp-code" placeholder="e.g. NIZAMLY15" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"/></div>
+      <div class="form-group"><label class="form-label">Discount %</label><input class="form-input" id="cp-discount" type="number" min="1" max="100" value="15"/></div>
+      <div class="form-group"><label class="form-label">Expiry Date (optional)</label><input class="form-input" id="cp-expiry" type="date"/></div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-input" id="cp-active"><option value="true">✅ Active</option><option value="false">❌ Inactive</option></select>
+      </div>
+    </div>`;
+  openGenericModal('🏷️ New Coupon', html, async () => {
+    const code = document.getElementById('cp-code')?.value.toUpperCase();
+    if (!code) { showToast('❌ Enter a code'); return; }
+    const snap = await _get(_ref(_db, 'coupons'));
+    const coupons = snap.exists() ? snap.val() : {};
+    const id = 'coupon_' + Date.now();
+    coupons[id] = {
+      code,
+      discount: parseInt(document.getElementById('cp-discount')?.value||15),
+      expiry: document.getElementById('cp-expiry')?.value||'',
+      active: document.getElementById('cp-active')?.value === 'true',
+      uses: 0
+    };
+    await _set(_ref(_db, 'coupons'), coupons);
+    loadCoupons();
+    logActivity('🏷️ Coupon Created', `Code: ${code}`);
+    showToast('✅ Coupon created!');
+  });
+};
+
+window.toggleCoupon = async function(id, active) {
+  const snap = await _get(_ref(_db, 'coupons'));
+  const coupons = snap.val() || {};
+  if (coupons[id]) { coupons[id].active = active; await _set(_ref(_db, 'coupons'), coupons); loadCoupons(); showToast('✅ Updated!'); }
+};
+window.deleteCoupon = async function(id) {
+  if (!confirm('Delete coupon?')) return;
+  const snap = await _get(_ref(_db, 'coupons'));
+  const coupons = snap.val() || {};
+  delete coupons[id];
+  await _set(_ref(_db, 'coupons'), coupons);
+  loadCoupons(); showToast('🗑️ Deleted');
+};
+
+// ══════════════════════════════════════
+// NEWSLETTER ADMIN
+// ══════════════════════════════════════
+async function loadNewsletterAdmin() {
+  const snap = await _get(_ref(_db, 'newsletter'));
+  const subs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  const list = document.getElementById('newsletter-list');
+  if (!list) return;
+  if (subs.length === 0) { list.innerHTML = '<p style="color:var(--gray);">No subscribers yet.</p>'; return; }
+  list.innerHTML = `<p style="color:var(--gray);font-size:.85rem;margin-bottom:1rem;">${subs.length} subscribers</p>` +
+    subs.map((email, i) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:.9rem;">📧 ${email}</span>
+        <button class="btn btn-ghost" style="padding:.25rem .7rem;font-size:.75rem;" onclick="removeSubscriber(${i})">🗑️</button>
+      </div>`).join('');
+}
+
+window.removeSubscriber = async function(i) {
+  const snap = await _get(_ref(_db, 'newsletter'));
+  const subs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  subs.splice(i,1);
+  await _set(_ref(_db, 'newsletter'), subs);
+  loadNewsletterAdmin(); showToast('🗑️ Removed');
+};
+
+window.exportNewsletterCSV = async function() {
+  const snap = await _get(_ref(_db, 'newsletter'));
+  const subs = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  if (subs.length === 0) { showToast('No subscribers'); return; }
+  const csv = ['Email', ...subs].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'newsletter-subscribers.csv';
+  a.click();
+};
+
+// ══════════════════════════════════════
+// PROFIT CALCULATOR
+// ══════════════════════════════════════
+async function loadProfit() {
+  // Load won deals as revenue
+  const dealsSnap = await _get(_ref(_db, 'deals'));
+  const deals = dealsSnap.exists() ? (Array.isArray(dealsSnap.val()) ? dealsSnap.val() : Object.values(dealsSnap.val())) : [];
+  const wonDeals = deals.filter(d => d.status === 'won');
+  const totalRev = wonDeals.reduce((sum, d) => sum + (parseInt(d.amount)||0), 0);
+
+  const revList = document.getElementById('profit-revenue-list');
+  if (revList) {
+    revList.innerHTML = wonDeals.length === 0 ? '<p style="color:var(--gray);">No won deals yet.</p>' :
+      wonDeals.map(d => `
+        <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.85rem;">
+          <span>${d.client||'—'} · ${d.service||'—'}</span>
+          <span style="color:var(--green);font-weight:700;">+${parseInt(d.amount||0).toLocaleString()} EGP</span>
+        </div>`).join('');
+  }
+  document.getElementById('profit-total-rev').textContent = totalRev.toLocaleString() + ' EGP';
+
+  // Load expenses
+  const expSnap = await _get(_ref(_db, 'expenses'));
+  const expenses = expSnap.exists() ? (Array.isArray(expSnap.val()) ? expSnap.val() : Object.values(expSnap.val())) : [];
+  const totalExp = expenses.reduce((sum, e) => sum + (parseInt(e.amount)||0), 0);
+
+  const expList = document.getElementById('expenses-list');
+  if (expList) {
+    expList.innerHTML = expenses.length === 0 ? '<p style="color:var(--gray);">No expenses added.</p>' :
+      expenses.map((e, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.85rem;">
+          <span>${e.name||'—'} · <span style="color:var(--gray);">${e.date||'—'}</span></span>
+          <div style="display:flex;align-items:center;gap:.5rem;">
+            <span style="color:var(--red);font-weight:700;">-${parseInt(e.amount||0).toLocaleString()} EGP</span>
+            <button class="btn btn-danger" style="padding:.2rem .5rem;font-size:.72rem;" onclick="deleteExpense(${i})">✕</button>
+          </div>
+        </div>`).join('');
+  }
+  document.getElementById('profit-total-exp').textContent = totalExp.toLocaleString() + ' EGP';
+
+  const net = totalRev - totalExp;
+  const netEl = document.getElementById('net-profit');
+  const marginEl = document.getElementById('profit-margin');
+  if (netEl) { netEl.textContent = net.toLocaleString() + ' EGP'; netEl.style.color = net >= 0 ? 'var(--green)' : 'var(--red)'; }
+  if (marginEl && totalRev > 0) { marginEl.textContent = `Profit Margin: ${Math.round((net/totalRev)*100)}%`; }
+}
+
+window.addExpenseModal = function() {
+  const html = `
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Expense Name</label><input class="form-input" id="exp-name" placeholder="e.g. Hosting, Equipment..."/></div>
+      <div class="form-group"><label class="form-label">Amount (EGP)</label><input class="form-input" id="exp-amount" type="number"/></div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="exp-date" type="date" value="${new Date().toISOString().split('T')[0]}"/></div>
+      <div class="form-group"><label class="form-label">Category</label>
+        <select class="form-input" id="exp-cat">
+          <option>Equipment</option><option>Hosting/Software</option><option>Marketing</option><option>Salary</option><option>Transport</option><option>Other</option>
+        </select>
+      </div>
+    </div>`;
+  openGenericModal('💸 Add Expense', html, async () => {
+    const snap = await _get(_ref(_db, 'expenses'));
+    const expenses = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    expenses.unshift({ name: document.getElementById('exp-name')?.value, amount: document.getElementById('exp-amount')?.value, date: document.getElementById('exp-date')?.value, category: document.getElementById('exp-cat')?.value });
+    await _set(_ref(_db, 'expenses'), expenses);
+    loadProfit(); showToast('✅ Expense added!');
+  });
+};
+
+window.deleteExpense = async function(i) {
+  const snap = await _get(_ref(_db, 'expenses'));
+  const expenses = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  expenses.splice(i,1);
+  await _set(_ref(_db, 'expenses'), expenses);
+  loadProfit(); showToast('🗑️ Deleted');
+};
+
+// ══════════════════════════════════════
+// PUSH NOTIFICATIONS
+// ══════════════════════════════════════
+window.enablePushNotifications = async function() {
+  const btn = document.getElementById('notif-btn');
+  const status = document.getElementById('notif-status');
+  if (!('Notification' in window)) { if(status) status.textContent = '❌ Not supported in this browser'; return; }
+  const permission = await Notification.requestPermission();
+  if (permission === 'granted') {
+    if(status) status.textContent = '✅ Notifications enabled! You will be notified of new submissions.';
+    if(btn) btn.textContent = '✅ Notifications Enabled';
+    localStorage.setItem('notif_enabled', '1');
+    logActivity('🔔 Notifications Enabled', 'Admin enabled push notifications');
+    // Listen for new submissions and notify
+    _onValue(_ref(_db, 'submissions'), (snap) => {
+      const count = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())).length : 0;
+      const lastCount = parseInt(localStorage.getItem('last_sub_count') || count);
+      if (count > lastCount && localStorage.getItem('notif_enabled') === '1') {
+        new Notification('🔔 Nizamly Tech Admin', { body: 'New form submission received!', icon: '/favicon.ico' });
+      }
+      localStorage.setItem('last_sub_count', count);
+    });
+  } else {
+    if(status) status.textContent = '❌ Notifications blocked. Please allow in browser settings.';
+  }
+};
+
+// ══════════════════════════════════════
+// OFFER + VIDEO + EMAIL TEMPLATES SETTINGS
+// ══════════════════════════════════════
+window.saveOfferSettings = function() {
+  const offer = { enabled: document.getElementById('offer-enabled')?.value === 'true', hours: parseInt(document.getElementById('offer-hours')?.value||2), textEn: document.getElementById('offer-text-en')?.value, textAr: document.getElementById('offer-text-ar')?.value };
+  localStorage.setItem('nizamly_offer', JSON.stringify(offer));
+  logActivity('🔥 Offer Banner Updated', `Enabled: ${offer.enabled}, Duration: ${offer.hours}h`);
+  showToast('✅ Offer settings saved!');
+};
+
+window.saveVideoSettings = async function() {
+  const video = { enabled: document.getElementById('video-enabled')?.value === 'true', url: document.getElementById('video-url')?.value, captionEn: document.getElementById('video-cap-en')?.value, captionAr: document.getElementById('video-cap-ar')?.value };
+  const d = await getData();
+  d.video = video;
+  await saveData(d);
+  logActivity('🎬 Video Section Updated', `URL: ${video.url}`);
+  showToast('✅ Video settings saved!');
+};
+
+window.saveEmailTemplates = function() {
+  const templates = { website: document.getElementById('tmpl-website')?.value, cashier: document.getElementById('tmpl-cashier')?.value };
+  localStorage.setItem('email_templates', JSON.stringify(templates));
+  showToast('✅ Templates saved!');
+};
+
+// ══════════════════════════════════════
+// PATCH showPage FOR NEW PAGES
+// ══════════════════════════════════════
+const _prevShowPage = window.showPage;
+window.showPage = function(id) {
+  _prevShowPage(id);
+  if (id === 'coupons') loadCoupons();
+  else if (id === 'newsletter-admin') loadNewsletterAdmin();
+  else if (id === 'profit') loadProfit();
+  else if (id === 'activity') loadActivity();
+};
+
+
+// ══════════════════════════════════════
+// LIVE CHAT ADMIN
+// ══════════════════════════════════════
+let activeChatId = null;
+let chatRefreshInterval = null;
+
+async function loadLiveChat() {
+  if (!_db) return;
+  try {
+    // Real-time listener for all chats
+    _onValue(_ref(_db, 'chats'), (snap) => {
+      if (!snap.exists()) {
+        document.getElementById('sessions-inner').innerHTML = '<p style="padding:1rem;color:var(--gray);font-size:.85rem;">No chats yet.</p>';
+        document.getElementById('chat-badge').textContent = '0';
+        return;
+      }
+      const chats = snap.val();
+      const chatArr = Object.entries(chats).map(([id, c]) => ({...c, id}))
+        .sort((a,b) => (b.lastTime||'').localeCompare(a.lastTime||''));
+
+      // Count waiting chats
+      const waiting = chatArr.filter(c => c.humanRequested && c.status !== 'done').length;
+      document.getElementById('chat-badge').textContent = waiting;
+      document.getElementById('chat-badge').style.display = waiting > 0 ? 'inline-block' : 'none';
+
+      // Render session list
+      document.getElementById('sessions-inner').innerHTML = chatArr.map(c => {
+        const isWaiting = c.humanRequested && c.status !== 'done';
+        const lastMsg = c.messages?.slice(-1)[0];
+        return `
+          <div class="chat-session-item ${isWaiting ? 'waiting' : ''} ${activeChatId === c.id ? 'active' : ''}" onclick="openChat('${c.id}')">
+            <div class="cs-name">
+              ${c.sessionId?.substring(0,12)||'Visitor'}
+              ${isWaiting ? '<span class="cs-badge cs-waiting">⚡ Waiting</span>' : '<span class="cs-badge cs-active">AI</span>'}
+            </div>
+            <div class="cs-preview">${lastMsg?.text||'No messages'}</div>
+            <div class="cs-time">${c.lastTime||c.started||''}</div>
+          </div>`;
+      }).join('');
+
+      // Refresh active chat if open
+      if (activeChatId && chats[activeChatId]) {
+        renderActiveChat(activeChatId, chats[activeChatId]);
+      }
+    });
+  } catch(e) { console.error('Chat load error:', e); }
+}
+
+async function openChat(chatId) {
+  activeChatId = chatId;
+  try {
+    const snap = await _get(_ref(_db, 'chats/' + chatId));
+    if (!snap.exists()) return;
+    const chat = snap.val();
+    renderActiveChat(chatId, chat);
+    // Mark as seen
+    if (chat.status === 'waiting') {
+      await _set(_ref(_db, 'chats/' + chatId + '/status'), 'open');
+    }
+  } catch(e) {}
+}
+
+function renderActiveChat(chatId, chat) {
+  const view = document.getElementById('active-chat-view');
+  const noChat = document.getElementById('no-chat-msg');
+  if (view) { view.style.display = 'flex'; view.style.flex = '1'; view.style.flexDirection = 'column'; }
+  if (noChat) noChat.style.display = 'none';
+
+  const titleEl = document.getElementById('active-chat-title');
+  const metaEl = document.getElementById('active-chat-meta');
+  if (titleEl) titleEl.textContent = chat.humanRequested ? '👤 Human Support Request' : '🤖 AI Conversation';
+  if (metaEl) metaEl.textContent = `Started: ${chat.started||'—'} · Status: ${chat.status||'active'} · Lang: ${chat.visitorInfo?.lang||'—'}`;
+
+  const msgsEl = document.getElementById('admin-chat-messages');
+  if (!msgsEl) return;
+  const msgs = chat.messages || [];
+  msgsEl.innerHTML = msgs.length === 0 ? '<p style="color:var(--gray);">No messages yet.</p>' :
+    msgs.map(m => `
+      <div>
+        <div class="admin-chat-msg ${m.role}">
+          ${m.text}
+        </div>
+        <div class="chat-msg-time" style="text-align:${m.role==='admin'?'right':'left'}">${m.time||''} · ${m.role==='admin'?'You':m.role==='user'?'Visitor':'AI'}</div>
+      </div>`).join('');
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+
+  // Update session list to show active
+  document.querySelectorAll('.chat-session-item').forEach(el => el.classList.remove('active'));
+  const activeItem = document.querySelector(`.chat-session-item[onclick="openChat('${chatId}')"]`);
+  if (activeItem) activeItem.classList.add('active');
+}
+
+window.sendAdminReply = async function() {
+  const input = document.getElementById('admin-reply-input');
+  const text = input?.value.trim();
+  if (!text || !activeChatId || !_db) return;
+  input.value = '';
+  try {
+    const snap = await _get(_ref(_db, 'chats/' + activeChatId));
+    const chat = snap.exists() ? snap.val() : { messages: [], started: new Date().toLocaleString() };
+    chat.messages = chat.messages || [];
+    chat.messages.push({ role: 'admin', text, time: new Date().toLocaleString() });
+    chat.lastMessage = text;
+    chat.lastTime = new Date().toLocaleString();
+    chat.status = 'open';
+    await _set(_ref(_db, 'chats/' + activeChatId), chat);
+    logActivity('💬 Chat Reply Sent', `Reply: "${text.substring(0,40)}..."`);
+    showToast('✅ Reply sent to visitor!');
+  } catch(e) { showToast('❌ Error: ' + e.message); }
+};
+
+window.markChatDone = async function() {
+  if (!activeChatId || !_db) return;
+  await _set(_ref(_db, 'chats/' + activeChatId + '/status'), 'done');
+  logActivity('✅ Chat Resolved', `Chat ${activeChatId.substring(0,12)} marked as done`);
+  showToast('✅ Chat marked as done');
+};
+
+window.deleteChat = async function() {
+  if (!activeChatId || !_db) return;
+  if (!confirm('Delete this conversation?')) return;
+  await _set(_ref(_db, 'chats/' + activeChatId), null);
+  activeChatId = null;
+  document.getElementById('active-chat-view').style.display = 'none';
+  document.getElementById('no-chat-msg').style.display = 'flex';
+  showToast('🗑️ Deleted');
+};
+
+// Patch showPage to load live chat
+const _prevShowPageChat = window.showPage;
+window.showPage = function(id) {
+  _prevShowPageChat(id);
+  if (id === 'livechat') loadLiveChat();
+};
+
+// Google Login for Admin
+window.enableGoogleLogin = async function() {
+  try {
+    const { signInWithPopup, GoogleAuthProvider } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
+    if (!_auth) { showToast('❌ Firebase not ready, try again'); return; }
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(_auth, provider);
+    const user = result.user;
+    localStorage.setItem('nizamly_admin_logged_in', '1');
+    localStorage.setItem('nizamly_google_user', JSON.stringify({ name: user.displayName, email: user.email, photo: user.photoURL }));
+    document.getElementById('login-screen').style.display = 'none';
+    loadAll();
+    showToast('✅ Logged in as ' + user.displayName);
+  } catch(e) {
+    showToast('❌ Google login failed: ' + e.message);
+  }
+};
+
+
+
+// ══════════════════════════════════════
+// ROLE-BASED ACCESS CONTROL
+// ══════════════════════════════════════
+function applyRoleRestrictions(role) {
+  const currentRole = role || localStorage.getItem('nizamly_admin_role') || 'super';
+
+  // Nav items restricted by role
+  const editorHidden = ['users', 'settings', 'activity'];      // hidden from editor
+  const viewerHidden = ['users', 'settings', 'activity',        // hidden from viewer
+    'pricing', 'portfolio', 'testimonials', 'faq', 'hero',
+    'crm', 'projects', 'revenue', 'invoices', 'coupons',
+    'newsletter-admin', 'profit'];
+
+  const hidden = currentRole === 'viewer' ? viewerHidden :
+                 currentRole === 'editor' ? editorHidden : [];
+
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const onclick = item.getAttribute('onclick') || '';
+    const pageMatch = onclick.match(/'([^']+)'/);
+    if (pageMatch) {
+      const pageId = pageMatch[1];
+      item.style.display = hidden.includes(pageId) ? 'none' : 'flex';
+    }
+  });
+
+  // Disable save/edit buttons for viewers
+  if (currentRole === 'viewer') {
+    const saveBtn = document.querySelector('.save-btn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '.4'; saveBtn.title = 'View only access'; }
+  }
+
+  // Update current user display in Users page
+  const curName = document.getElementById('current-user-name');
+  const curRole = document.getElementById('current-user-role');
+  const roleLabels = { super: '👑 Super Admin', editor: '⚙️ Editor', viewer: '👁️ Viewer' };
+  if (curName) curName.textContent = localStorage.getItem('nizamly_admin_user') || 'Admin';
+  if (curRole) curRole.textContent = roleLabels[currentRole] || currentRole;
+}
+
+// ══════════════════════════════════════
+// USERS & ROLES
+// ══════════════════════════════════════
+const ROLE_COLORS = { super: '#00c8e0', editor: '#f59e0b', viewer: '#8b5cf6' };
+const ROLE_LABELS = { super: '👑 Super Admin', editor: '⚙️ Editor', viewer: '👁️ Viewer' };
+
+async function loadUsers() {
+  const snap = await _get(_ref(_db, 'adminUsers'));
+  let users = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+
+  // Always show default admin first
+  const defaultAdmin = { username: 'admin', role: 'super', active: true, created: 'Built-in', lastLogin: '—', id: 'admin_default', notes: 'Default admin account' };
+  const allUsers = [defaultAdmin, ...users];
+
+  const list = document.getElementById('users-list');
+  if (!list) return;
+  const currentUser = localStorage.getItem('nizamly_admin_user');
+
+  list.innerHTML = allUsers.map((u, i) => {
+    const isYou = u.username === currentUser;
+    const isDefault = u.id === 'admin_default';
+    return `
+    <div class="user-card" style="${!u.active && !isDefault ? 'opacity:.55;' : ''}">
+      <div class="user-avatar" style="background:${ROLE_COLORS[u.role]||'#0d1b2e'};">
+        ${(u.username||'?').charAt(0).toUpperCase()}
+      </div>
+      <div style="flex:1;">
+        <div class="user-name">
+          ${u.username}
+          ${isYou ? '<span style="background:#e0f9fc;color:#0097aa;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:2rem;margin-left:.4rem;">YOU</span>' : ''}
+          ${!u.active && !isDefault ? '<span style="background:#fee2e2;color:#991b1b;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:2rem;margin-left:.4rem;">INACTIVE</span>' : ''}
+        </div>
+        <div class="user-meta">📅 ${u.created||'—'} · 🕐 Last: ${u.lastLogin||'Never'}</div>
+        ${u.notes ? `<div style="font-size:.75rem;color:var(--blue);margin-top:.2rem;">📝 ${u.notes}</div>` : ''}
+      </div>
+      <span class="role-badge role-${u.role||'viewer'}">${ROLE_LABELS[u.role]||'Viewer'}</span>
+      <div style="display:flex;gap:.4rem;">
+        ${!isDefault ? `<button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.75rem;" onclick="editUserModal(${i-1})">✏️ Edit</button>` : `<button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.75rem;" onclick="changeAdminPassword()">🔑 Password</button>`}
+        ${!isDefault && !isYou ? `<button class="btn btn-danger" style="padding:.3rem .7rem;font-size:.75rem;" onclick="deleteUser(${i-1})">🗑️</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  applyRoleRestrictions();
+}
+
+function buildUserForm(u) {
+  u = u || {};
+  const isEdit = !!u.username;
+  return `
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Username</label>
+        <input class="form-input" id="usr-name" value="${u.username||u.name||''}"/></div>
+      <div class="form-group"><label class="form-label">Password</label>
+        <input class="form-input" id="usr-pass" type="password" placeholder="${isEdit ? 'Leave blank to keep current' : 'Enter password'}"/></div>
+      <div class="form-group"><label class="form-label">Role (preset)</label>
+        <select class="form-input" id="usr-role" onchange="applyRolePreset(this.value)">
+          <option value="super" ${u.role==='super'?'selected':''}>👑 Super Admin</option>
+          <option value="editor" ${u.role==='editor'?'selected':''}>⚙️ Editor</option>
+          <option value="viewer" ${u.role==='viewer'?'selected':''}>👁️ Viewer</option>
+          <option value="custom" ${u.role==='custom'?'selected':''}>🔧 Custom</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-input" id="usr-active">
+          <option value="true" ${u.active!==false?'selected':''}>✅ Active</option>
+          <option value="false" ${u.active===false?'selected':''}>❌ Inactive</option>
+        </select>
+      </div>
+      <div class="form-group full"><label class="form-label">Notes</label>
+        <input class="form-input" id="usr-notes" value="${u.notes||''}" placeholder="e.g. Sales team member"/></div>
+      <div class="form-group full">
+        <label class="form-label">🔐 Custom Page Permissions</label>
+        <div style="font-size:.75rem;color:var(--gray);margin-bottom:.5rem;">Check pages this user can access (used when role is Custom)</div>
+        <div class="perms-grid" id="perms-grid">
+          <label class="perm-item"><input type="checkbox" class="usr-perm" value="dashboard" ${(u.permissions||[]).includes('dashboard')?'checked':''}/><span class="perm-label">📊 Dashboard</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="submissions" ${(u.permissions||[]).includes('submissions')?'checked':''}/><span class="perm-label">📬 Submissions</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="livechat" ${(u.permissions||[]).includes('livechat')?'checked':''}/><span class="perm-label">💬 Livechat</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="hero" ${(u.permissions||[]).includes('hero')?'checked':''}/><span class="perm-label">🏠 Hero</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="pricing" ${(u.permissions||[]).includes('pricing')?'checked':''}/><span class="perm-label">💰 Pricing</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="portfolio" ${(u.permissions||[]).includes('portfolio')?'checked':''}/><span class="perm-label">🖼️ Portfolio</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="testimonials" ${(u.permissions||[]).includes('testimonials')?'checked':''}/><span class="perm-label">⭐ Testimonials</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="faq" ${(u.permissions||[]).includes('faq')?'checked':''}/><span class="perm-label">❓ Faq</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="crm" ${(u.permissions||[]).includes('crm')?'checked':''}/><span class="perm-label">👥 Crm</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="projects" ${(u.permissions||[]).includes('projects')?'checked':''}/><span class="perm-label">📋 Projects</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="revenue" ${(u.permissions||[]).includes('revenue')?'checked':''}/><span class="perm-label">💵 Revenue</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="invoices" ${(u.permissions||[]).includes('invoices')?'checked':''}/><span class="perm-label">🧾 Invoices</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="coupons" ${(u.permissions||[]).includes('coupons')?'checked':''}/><span class="perm-label">🏷️ Coupons</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="newsletter-admin" ${(u.permissions||[]).includes('newsletter-admin')?'checked':''}/><span class="perm-label">📧 Newsletter Admin</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="profit" ${(u.permissions||[]).includes('profit')?'checked':''}/><span class="perm-label">📈 Profit</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="activity" ${(u.permissions||[]).includes('activity')?'checked':''}/><span class="perm-label">📜 Activity</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="users" ${(u.permissions||[]).includes('users')?'checked':''}/><span class="perm-label">👥 Users</span></label><label class="perm-item"><input type="checkbox" class="usr-perm" value="settings" ${(u.permissions||[]).includes('settings')?'checked':''}/><span class="perm-label">🔧 Settings</span></label>
+        </div>
+      </div>
+    </div>`;
+}
+
+window.addUserModal = function() {
+  openGenericModal('➕ Add User', buildUserForm(), async () => {
+    const name = document.getElementById('usr-name')?.value.trim();
+    const pass = document.getElementById('usr-pass')?.value;
+    if (!name || !pass) { showToast('❌ Username and password required'); return; }
+    const snap = await _get(_ref(_db, 'adminUsers'));
+    const users = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+    const role = document.getElementById('usr-role')?.value || 'viewer';
+    const perms = role === 'custom' ? getPermissionsFromForm() : PAGE_PRESETS[role] || PAGE_PRESETS.viewer;
+    users.push({
+      username: name,
+      password: btoa(pass),
+      role,
+      permissions: perms,
+      active: document.getElementById('usr-active')?.value === 'true',
+      notes: document.getElementById('usr-notes')?.value || '',
+      created: new Date().toLocaleDateString(),
+      lastLogin: '—',
+      id: 'usr_' + Date.now()
+    });
+    await _set(_ref(_db, 'adminUsers'), users);
+    logActivity('👤 User Added', `Username: ${name}, Role: ${document.getElementById('usr-role')?.value}`);
+    loadUsers();
+    showToast('✅ User added!');
+  });
+};
+
+window.editUserModal = async function(i) {
+  const snap = await _get(_ref(_db, 'adminUsers'));
+  const users = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  // If no users in DB, editing the default admin
+  if (users.length === 0) {
+    openGenericModal('✏️ Edit Admin Password', `
+      <div class="form-group">
+        <label class="form-label">New Password</label>
+        <input class="form-input" id="usr-pass" type="password" placeholder="Enter new password"/>
+      </div>`, () => {
+        const newPass = document.getElementById('usr-pass')?.value;
+        if (!newPass || newPass.length < 4) { showToast('❌ Password too short'); return; }
+        adminPass = newPass;
+        localStorage.setItem('nizamly_admin_pass', newPass);
+        showToast('✅ Password updated!');
+    });
+    return;
+  }
+  openGenericModal('✏️ Edit User', buildUserForm(users[i]), async () => {
+    const newPass = document.getElementById('usr-pass')?.value;
+    users[i] = {
+      ...users[i],
+      username: document.getElementById('usr-name')?.value || users[i].username,
+      role: document.getElementById('usr-role')?.value,
+      active: document.getElementById('usr-active')?.value === 'true',
+      notes: document.getElementById('usr-notes')?.value,
+    };
+    if (newPass) users[i].password = btoa(newPass);
+    await _set(_ref(_db, 'adminUsers'), users);
+    logActivity('✏️ User Updated', `Username: ${users[i].username}`);
+    loadUsers();
+    showToast('✅ User updated!');
+  }, async () => {
+    await deleteUser(i);
+  });
+};
+
+window.deleteUser = async function(i) {
+  if (!confirm('Delete this user?')) return;
+  const snap = await _get(_ref(_db, 'adminUsers'));
+  const users = snap.exists() ? (Array.isArray(snap.val()) ? snap.val() : Object.values(snap.val())) : [];
+  const name = users[i]?.username;
+  users.splice(i, 1);
+  await _set(_ref(_db, 'adminUsers'), users);
+  logActivity('🗑️ User Deleted', `Username: ${name}`);
+  loadUsers();
+  showToast('🗑️ User deleted');
+};
+
+// ── View user activity ──
+window.viewUserActivity = function(username) {
+  const logs = JSON.parse(localStorage.getItem('activity_log') || '[]');
+  const userLogs = logs.filter(l => l.user === username);
+  if (userLogs.length === 0) { showToast('No activity found for ' + username); return; }
+  const html = userLogs.map(l => `
+    <div style="padding:.6rem 0;border-bottom:1px solid var(--border);">
+      <div style="font-weight:600;font-size:.85rem;">${l.action}</div>
+      <div style="font-size:.75rem;color:var(--gray);">${l.details} · ${l.time}</div>
+    </div>`).join('');
+  openGenericModal(`📜 Activity: ${username}`, html, () => {});
+};
+
+// Patch showPage for users
+const _prevShowPageUsers = window.showPage;
+window.showPage = function(id) {
+  _prevShowPageUsers(id);
+  if (id === 'users') loadUsers();
+};
+
+// Also patch doLogin to save username
+const _origDoLogin = window.doLogin;
+window.doLogin = function() {
+  const u = document.getElementById('login-user').value.trim();
+  localStorage.setItem('nizamly_admin_user', u);
+  _origDoLogin();
+};
+
+
+window.changeAdminPassword = function() {
+  const html = `
+    <div class="form-grid">
+      <div class="form-group full"><label class="form-label">Current Password</label><input class="form-input" id="cp-cur" type="password"/></div>
+      <div class="form-group"><label class="form-label">New Password</label><input class="form-input" id="cp-new" type="password"/></div>
+      <div class="form-group"><label class="form-label">Confirm</label><input class="form-input" id="cp-confirm" type="password"/></div>
+    </div>`;
+  openGenericModal('🔑 Change Admin Password', html, () => {
+    const cur = document.getElementById('cp-cur')?.value;
+    const nw = document.getElementById('cp-new')?.value;
+    const cf = document.getElementById('cp-confirm')?.value;
+    if (cur !== adminPass) { showToast('❌ Wrong current password'); return; }
+    if (nw !== cf) { showToast('❌ Passwords do not match'); return; }
+    if (nw.length < 6) { showToast('❌ Min 6 characters'); return; }
+    adminPass = nw;
+    localStorage.setItem('nizamly_admin_pass', nw);
+    logActivity('🔑 Password Changed', 'Admin password was changed');
+    showToast('✅ Password updated!');
+  });
+};
+
+
+// ══════════════════════════════════════
+// PER-PAGE PERMISSIONS HELPERS
+// ══════════════════════════════════════
+const PAGE_PRESETS = {
+  super:  ['dashboard','submissions','livechat','hero','pricing','portfolio','testimonials','faq','crm','projects','revenue','invoices','coupons','newsletter-admin','profit','activity','users','settings'],
+  editor: ['dashboard','submissions','livechat','hero','pricing','portfolio','testimonials','faq','crm','projects','revenue','invoices','coupons','newsletter-admin','profit'],
+  viewer: ['dashboard','submissions']
+};
+
+window.applyRolePreset = function(role) {
+  const preset = PAGE_PRESETS[role] || PAGE_PRESETS.editor;
+  document.querySelectorAll('.usr-perm').forEach(cb => {
+    cb.checked = preset.includes(cb.value);
+  });
+};
+
+function getPermissionsFromForm() {
+  return Array.from(document.querySelectorAll('.usr-perm:checked')).map(cb => cb.value);
+}
+
+// Override applyRoleRestrictions to support custom permissions
+const _origApplyRole = applyRoleRestrictions;
+window.applyRoleRestrictions = function(role) {
+  const currentRole = role || localStorage.getItem('nizamly_admin_role') || 'super';
+  const customPerms = JSON.parse(localStorage.getItem('nizamly_admin_perms') || 'null');
+
+  let allowedPages;
+  if (currentRole === 'custom' && customPerms) {
+    allowedPages = customPerms;
+  } else {
+    allowedPages = PAGE_PRESETS[currentRole] || PAGE_PRESETS.super;
+  }
+
+  if (currentRole !== 'super') {
+    document.querySelectorAll('.nav-item').forEach(item => {
+      const onclick = item.getAttribute('onclick') || '';
+      const pageMatch = onclick.match(/'([^']+)'/);
+      if (pageMatch) {
+        item.style.display = allowedPages.includes(pageMatch[1]) ? 'flex' : 'none';
+      }
+    });
+    if (currentRole === 'viewer') {
+      const saveBtn = document.querySelector('.save-btn');
+      if (saveBtn) { saveBtn.disabled=true; saveBtn.style.opacity='.4'; }
+    }
+  }
+
+  const roleLabels = { super:'👑 Super Admin', editor:'⚙️ Editor', viewer:'👁️ Viewer', custom:'🔧 Custom' };
+  const curName = document.getElementById('current-user-name');
+  const curRole = document.getElementById('current-user-role');
+  if (curName) curName.textContent = localStorage.getItem('nizamly_admin_user') || 'Admin';
+  if (curRole) curRole.textContent = roleLabels[currentRole] || currentRole;
+};
+
+// ══════════════════════════════════════
+// PER-USER ACTIVITY LOG
+// ══════════════════════════════════════
+function logActivity(action, details) {
+  const user = localStorage.getItem('nizamly_admin_user') || 'admin';
+  const logs = JSON.parse(localStorage.getItem('activity_log') || '[]');
+  logs.unshift({ action, details, user, time: new Date().toLocaleString() });
+  if (logs.length > 200) logs.splice(200);
+  localStorage.setItem('activity_log', JSON.stringify(logs));
+  // Refresh if user log is visible
+  if (document.getElementById('user-activity-log')) loadUserActivity();
+}
+
+function loadUserActivity(filterUser) {
+  const logs = JSON.parse(localStorage.getItem('activity_log') || '[]');
+  const logEl = document.getElementById('user-activity-log');
+  if (!logEl) return;
+
+  // Build user filter buttons
+  const btnEl = document.getElementById('user-filter-btns');
+  if (btnEl) {
+    const users = [...new Set(logs.map(l => l.user))];
+    btnEl.innerHTML = `<button class="btn btn-primary" style="padding:.3rem .9rem;font-size:.78rem;" onclick="filterUserActivity('all',this)">All</button>` +
+      users.map(u => `<button class="btn btn-ghost" style="padding:.3rem .9rem;font-size:.78rem;" onclick="filterUserActivity('${u}',this)">${u}</button>`).join('');
+  }
+
+  const filtered = filterUser && filterUser !== 'all' ? logs.filter(l => l.user === filterUser) : logs;
+  if (filtered.length === 0) {
+    logEl.innerHTML = '<p style="color:var(--gray);font-size:.85rem;">No activity yet.</p>';
+    return;
+  }
+
+  const userColors = {};
+  const colors = ['#00c8e0','#f59e0b','#10b981','#8b5cf6','#ef4444'];
+  [...new Set(filtered.map(l => l.user))].forEach((u,i) => userColors[u] = colors[i%colors.length]);
+
+  logEl.innerHTML = filtered.map(l => `
+    <div class="ua-entry">
+      <div class="ua-dot" style="background:${userColors[l.user]||'var(--blue)'}"></div>
+      <div style="flex:1;">
+        <div class="ua-action">${l.action}</div>
+        <div class="ua-detail">${l.details}</div>
+        <div class="ua-time">👤 ${l.user} · 🕐 ${l.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+window.filterUserActivity = function(user, btn) {
+  document.querySelectorAll('#user-filter-btns button').forEach(b => b.className = 'btn btn-ghost' + b.getAttribute('style') ? '' : '');
+  if (btn) { btn.classList.remove('btn-ghost'); btn.classList.add('btn-primary'); }
+  loadUserActivity(user);
+};
+
+// Patch showPage to load user activity
+const _prevShowPageUA = window.showPage;
+window.showPage = function(id) {
+  _prevShowPageUA(id);
+  if (id === 'users') { loadUsers(); loadUserActivity(); }
+};
+
+// Save permissions when adding/editing user
+const _origGetClientFormValues = window.addUserModal;
+
+</script>
+
+
+    <!-- CRM PAGE -->
+    <div class="page" id="page-crm">
+      <div class="sec-header">
+        <div class="sec-title">👥 CRM — Clients</div>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn btn-ghost" onclick="exportCSV()">📥 Export CSV</button>
+          <button class="btn btn-primary" onclick="addClientModal()">➕ Add Client</button>
+        </div>
+      </div>
+      <div class="crm-filters">
+        <button class="crm-filter active" onclick="filterCRM('all',this)">All</button>
+        <button class="crm-filter" onclick="filterCRM('lead',this)">🔵 Leads</button>
+        <button class="crm-filter" onclick="filterCRM('negotiating',this)">🟡 Negotiating</button>
+        <button class="crm-filter" onclick="filterCRM('closed',this)">🟢 Closed</button>
+        <button class="crm-filter" onclick="filterCRM('lost',this)">🔴 Lost</button>
+      </div>
+      <div id="crm-list"></div>
+    </div>
+
+    <!-- PROJECTS PAGE -->
+    <div class="page" id="page-projects">
+      <div class="sec-header">
+        <div class="sec-title">📋 Projects</div>
+        <button class="btn btn-primary" onclick="addProjectModal()">➕ New Project</button>
+      </div>
+      <div id="projects-list"></div>
+    </div>
+
+    <!-- REVENUE PAGE -->
+    <div class="page" id="page-revenue">
+      <div class="sec-header">
+        <div class="sec-title">💵 Revenue Tracker</div>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn btn-ghost" onclick="exportRevenueCSV()">📥 Export</button>
+          <button class="btn btn-primary" onclick="addDealModal()">➕ Add Deal</button>
+        </div>
+      </div>
+      <div class="revenue-summary">
+        <div class="rev-card"><div class="rev-num" id="rev-total">0 EGP</div><div class="rev-label">💰 Total Revenue</div></div>
+        <div class="rev-card"><div class="rev-num" id="rev-month">0 EGP</div><div class="rev-label">📅 This Month</div></div>
+        <div class="rev-card"><div class="rev-num" id="rev-pending">0 EGP</div><div class="rev-label">⏳ Pending</div></div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">All Deals</div>
+        <div id="deals-list"></div>
+      </div>
+    </div>
+
+    <!-- INVOICES PAGE -->
+    <div class="page" id="page-invoices">
+      <div class="sec-header">
+        <div class="sec-title">🧾 Invoice Generator</div>
+        <button class="btn btn-primary" onclick="printInvoice()">🖨️ Print Invoice</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+        <div class="form-card">
+          <div class="form-card-title">Invoice Details</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Invoice #</label><input class="form-input" id="inv-num" value="INV-001"/></div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Date</label><input class="form-input" type="date" id="inv-date"/></div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Due Date</label><input class="form-input" type="date" id="inv-due"/></div>
+        </div>
+        <div class="form-card">
+          <div class="form-card-title">Client Info</div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Client Name</label><input class="form-input" id="inv-client" placeholder="Ahmed Mohamed"/></div>
+          <div class="form-group" style="margin-bottom:.8rem"><label class="form-label">Client Email</label><input class="form-input" id="inv-email" placeholder="ahmed@example.com"/></div>
+          <div class="form-group"><label class="form-label">Client Phone</label><input class="form-input" id="inv-phone" placeholder="+20 1XX XXX XXXX"/></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">Items <button class="btn btn-ghost" style="padding:.3rem .8rem;" onclick="addInvItem()">➕ Add Item</button></div>
+        <div id="inv-items">
+          <div class="inv-item-row" style="display:grid;grid-template-columns:3fr 1fr 1fr auto;gap:.5rem;margin-bottom:.5rem;">
+            <input class="form-input inv-desc" placeholder="Service description" value="Website Development"/>
+            <input class="form-input inv-qty" type="number" value="1" placeholder="Qty" min="1"/>
+            <input class="form-input inv-price" type="number" value="6000" placeholder="Price (EGP)"/>
+            <button class="btn btn-danger" style="padding:.3rem .6rem;" onclick="this.closest('.inv-item-row').remove();calcInvTotal()">✕</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+          <div style="background:var(--navy);color:white;padding:.8rem 1.5rem;border-radius:12px;text-align:right;">
+            <div style="font-size:.75rem;opacity:.7;">TOTAL</div>
+            <div style="font-size:1.4rem;font-weight:900;" id="inv-total-display">6,000 EGP</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">Notes</div>
+        <textarea class="form-input" id="inv-notes" placeholder="Payment terms, notes for client...">Payment due within 7 days. Thank you for your business!</textarea>
+      </div>
+    </div>
+
+    <!-- FOLLOW-UPS embedded in dashboard — also add separate page -->
+    <div class="page" id="page-followups" style="display:none;"></div>
+
+
+    <!-- COUPONS PAGE -->
+    <div class="page" id="page-coupons">
+      <div class="sec-header">
+        <div class="sec-title">🏷️ Coupon Codes</div>
+        <button class="btn btn-primary" onclick="addCouponModal()">➕ New Coupon</button>
+      </div>
+      <div class="form-card" style="margin-bottom:1rem;background:var(--sky);">
+        <div style="font-size:.88rem;color:var(--navy);">💡 Coupons appear on the website contact form. Visitors enter the code to get a discount.</div>
+      </div>
+      <div id="coupons-list"></div>
+    </div>
+
+    <!-- NEWSLETTER ADMIN PAGE -->
+    <div class="page" id="page-newsletter-admin">
+      <div class="sec-header">
+        <div class="sec-title">📧 Newsletter Subscribers</div>
+        <button class="btn btn-ghost" onclick="exportNewsletterCSV()">📥 Export CSV</button>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title">Subscribers</div>
+        <div id="newsletter-list"></div>
+      </div>
+    </div>
+
+    <!-- PROFIT CALCULATOR -->
+    <div class="page" id="page-profit">
+      <div class="sec-header"><div class="sec-title">📈 Profit Calculator</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="form-card">
+          <div class="form-card-title">💰 Revenue</div>
+          <div id="profit-revenue-list"></div>
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-weight:700;">
+            <span>Total Revenue</span><span id="profit-total-rev" style="color:var(--green);">0 EGP</span>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-card-title">💸 Expenses <button class="btn btn-ghost" style="padding:.3rem .7rem;font-size:.75rem;" onclick="addExpenseModal()">➕ Add</button></div>
+          <div id="expenses-list"></div>
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-weight:700;">
+            <span>Total Expenses</span><span id="profit-total-exp" style="color:var(--red);">0 EGP</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-card" style="margin-top:1rem;text-align:center;">
+        <div style="font-size:.85rem;color:var(--gray);margin-bottom:.5rem;">NET PROFIT</div>
+        <div id="net-profit" style="font-size:2.5rem;font-weight:900;color:var(--navy);">0 EGP</div>
+        <div id="profit-margin" style="font-size:.85rem;color:var(--gray);margin-top:.3rem;"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY LOG -->
+    <div class="page" id="page-activity">
+      <div class="sec-header">
+        <div class="sec-title">📜 Activity Log</div>
+        <button class="btn btn-danger" onclick="clearActivity()">🗑️ Clear Log</button>
+      </div>
+      <div class="form-card">
+        <div id="activity-log-list"></div>
+      </div>
+    </div>
+
+    <!-- OFFER BANNER CONTROL (in settings) -->
+
+
+    <!-- LIVE CHAT PAGE -->
+    <div class="page" id="page-livechat">
+      <div class="sec-header">
+        <div class="sec-title">💬 Live Chat</div>
+        <div style="font-size:.82rem;color:var(--gray);">Reply to visitor chats in real-time</div>
+      </div>
+      <div class="chat-list">
+        <div class="chat-sessions" id="chat-sessions-list">
+          <div style="padding:1rem;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gray);border-bottom:1px solid var(--border);">Conversations</div>
+          <div id="sessions-inner"><p style="padding:1rem;color:var(--gray);font-size:.85rem;">No chats yet.</p></div>
+        </div>
+        <div class="chat-panel" id="chat-panel">
+          <div class="no-chat-selected" id="no-chat-msg" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--gray);">← Select a conversation</div>
+          <div id="active-chat-view" style="display:none;flex:1;flex-direction:column;">
+            <div class="chat-panel-header">
+              <div>
+                <div class="chat-panel-title" id="active-chat-title">Chat</div>
+                <div style="font-size:.75rem;color:var(--gray);" id="active-chat-meta"></div>
+              </div>
+              <div style="display:flex;gap:.5rem;">
+                <button class="btn btn-success" onclick="markChatDone()" style="padding:.35rem .9rem;font-size:.78rem;">✅ Mark Done</button>
+                <button class="btn btn-danger" onclick="deleteChat()" style="padding:.35rem .9rem;font-size:.78rem;">🗑️</button>
+              </div>
+            </div>
+            <div class="admin-chat-messages" id="admin-chat-messages"></div>
+            <div class="admin-reply-row">
+              <input type="text" class="admin-reply-input" id="admin-reply-input" placeholder="Type your reply..." onkeydown="if(event.key==='Enter')sendAdminReply()"/>
+              <button class="admin-send-btn" onclick="sendAdminReply()">Send ➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- USERS PAGE -->
+    <div class="page" id="page-users">
+      <div class="sec-header">
+        <div class="sec-title">👥 Users & Roles</div>
+        <button class="btn btn-primary" onclick="addUserModal()">➕ Add User</button>
+      </div>
+
+      <!-- Current logged-in user info -->
+      <div class="form-card" style="margin-bottom:1.5rem;background:linear-gradient(135deg,var(--navy),#0a2540);color:white;">
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <div style="width:52px;height:52px;border-radius:50%;background:rgba(0,200,224,.3);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">👤</div>
+          <div style="flex:1;">
+            <div style="font-weight:700;font-size:1.05rem;" id="current-user-name">Admin</div>
+            <div style="font-size:.8rem;opacity:.7;margin-top:.2rem;" id="current-user-role">👑 Super Admin</div>
+          </div>
+          <div style="display:flex;gap:.7rem;flex-wrap:wrap;">
+            <span style="background:rgba(16,185,129,.2);color:#10b981;padding:.35rem .9rem;border-radius:2rem;font-size:.75rem;font-weight:700;">🟢 Online</span>
+            <button onclick="changeAdminPassword()" style="background:rgba(255,255,255,.15);border:none;color:white;padding:.35rem .9rem;border-radius:2rem;font-size:.75rem;font-weight:700;cursor:pointer;">🔑 Change Password</button>
+            <button onclick="doLogout()" style="background:rgba(239,68,68,.2);border:none;color:#fca5a5;padding:.35rem .9rem;border-radius:2rem;font-size:.75rem;font-weight:700;cursor:pointer;">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roles explanation -->
+      <div class="form-card" style="margin-bottom:1.5rem;">
+        <div class="form-card-title">🎭 Role Presets</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.2rem;">
+          <div style="background:#e0f9fc;border-radius:10px;padding:1rem;border:1.5px solid var(--blue);">
+            <div style="font-weight:700;color:var(--navy);margin-bottom:.3rem;">👑 Super Admin</div>
+            <div style="font-size:.78rem;color:var(--gray);">Full access — all pages, settings, delete anything</div>
+          </div>
+          <div style="background:#fef3c7;border-radius:10px;padding:1rem;border:1.5px solid #f59e0b;">
+            <div style="font-weight:700;color:var(--navy);margin-bottom:.3rem;">⚙️ Editor</div>
+            <div style="font-size:.78rem;color:var(--gray);">Edit content, pricing, portfolio — no settings/users</div>
+          </div>
+          <div style="background:#f3e8ff;border-radius:10px;padding:1rem;border:1.5px solid #8b5cf6;">
+            <div style="font-weight:700;color:var(--navy);margin-bottom:.3rem;">👁️ Viewer</div>
+            <div style="font-size:.78rem;color:var(--gray);">View only — dashboard & submissions, no editing</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-user activity log -->
+      <div class="form-card" style="margin-bottom:1.5rem;">
+        <div class="form-card-title">📜 User Activity Log</div>
+        <div style="margin-bottom:.8rem;display:flex;gap:.5rem;flex-wrap:wrap;" id="user-filter-btns">
+          <button class="btn btn-primary" style="padding:.3rem .9rem;font-size:.78rem;" onclick="filterUserActivity('all',this)">All Users</button>
+        </div>
+        <div class="user-activity-log" id="user-activity-log">
+          <p style="color:var(--gray);font-size:.85rem;">No activity yet.</p>
+        </div>
+      </div>
+
+      <!-- Users list -->
+      <div class="form-card">
+        <div class="form-card-title">All Users</div>
+        <div id="users-list"></div>
+      </div>
+    </div>
+
+<!-- PRINT AREA -->
+<div id="print-area"></div>
+
+<!-- SUBMISSION DETAIL MODAL -->
+<div id="sub-modal" onclick="if(event.target===this)closeSubModal()">
+  <div class="sub-modal-box">
+    <div class="sub-modal-header">
+      <div>
+        <div class="sub-modal-title" id="sub-modal-title">Submission Details</div>
+        <div style="font-size:.78rem;color:rgba(255,255,255,.6);margin-top:.2rem;" id="sub-modal-date"></div>
+      </div>
+      <button class="sub-modal-close" onclick="closeSubModal()">✕</button>
+    </div>
+    <div class="sub-modal-body">
+      <div class="sub-detail-grid">
+        <div class="sub-detail-item">
+          <div class="sub-detail-label">👤 Full Name</div>
+          <div class="sub-detail-value"><input type="text" id="sm-name"/></div>
+        </div>
+        <div class="sub-detail-item">
+          <div class="sub-detail-label">🏷️ Service</div>
+          <div class="sub-detail-value">
+            <select id="sm-service" class="sub-status-select" style="width:100%;border-radius:8px;padding:.5rem .8rem;">
+              <option>Website Development</option>
+              <option>Cashier System</option>
+              <option>Security System</option>
+              <option>All Services</option>
+              <option>Free Consultation</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="sub-detail-item">
+          <div class="sub-detail-label">📧 Email</div>
+          <div class="sub-detail-value"><input type="email" id="sm-email"/></div>
+        </div>
+        <div class="sub-detail-item">
+          <div class="sub-detail-label">📞 Phone</div>
+          <div class="sub-detail-value"><input type="text" id="sm-phone"/></div>
+        </div>
+        <div class="sub-detail-item full">
+          <div class="sub-detail-label">💬 Message</div>
+          <div class="sub-detail-value"><textarea id="sm-message"></textarea></div>
+        </div>
+        <div class="sub-detail-item">
+          <div class="sub-detail-label">📊 Status</div>
+          <div class="sub-detail-value">
+            <select id="sm-status" class="sub-status-select" style="width:100%;border-radius:8px;padding:.5rem .8rem;">
+              <option value="new">🔴 New</option>
+              <option value="read">🟡 In Progress</option>
+              <option value="done">🟢 Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="sub-detail-item">
+          <div class="sub-detail-label">📝 Admin Notes</div>
+          <div class="sub-detail-value"><input type="text" id="sm-notes" placeholder="Add private notes..."/></div>
+        </div>
+      </div>
+    </div>
+    <div class="sub-modal-actions">
+      <button class="btn btn-primary" onclick="saveSubEdit()">💾 Save Changes</button>
+      <a id="sm-reply-btn" href="#" class="btn btn-success">📧 Reply by Email</a>
+      <button class="btn btn-ghost" onclick="printSubmission()">🖨️ Print</button>
+      <button class="btn btn-danger no-print" onclick="deleteCurrentSub()">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
